@@ -35,6 +35,9 @@ if ( is_404() ) {
 	}
 	if ( $k ) {
 		$link = get_post_meta( get_the_ID(), '_brev_link', true );
+		if ( in_array( $k, array( 'jeu', 'escape', 'bd' ), true ) ) {
+			$link = brev_where_url();
+		}
 		$play = brev_play_url( get_post() );
 		echo '<p class="cbtns">';
 		if ( $link ) {
@@ -44,7 +47,7 @@ if ( is_404() ) {
 			} else {
 				$label = 'festival' === $k ? 'En savoir plus' : brev_mod( 'item_btn' );
 			}
-			echo '<a class="' . ( 'festival' === $k || 'adherent' === $k ? 'btn' : 'btn shop' ) . '" href="' . esc_url( $link ) . '" target="_blank" rel="noopener">' . esc_html( $label ) . ' →</a>';
+			echo '<a class="' . ( 'festival' === $k || 'adherent' === $k ? 'btn' : 'btn shop' ) . '" href="' . esc_url( $link ) . '"' . ( in_array( $k, array( 'jeu', 'escape', 'bd' ), true ) ? '' : ' target="_blank" rel="noopener"' ) . '>' . esc_html( $label ) . ' →</a>';
 		}
 		if ( $play ) {
 			echo '<a class="btn play" href="' . esc_url( $play ) . '">▶ ' . esc_html( brev_mod( 'play_btn' ) ) . '</a>';

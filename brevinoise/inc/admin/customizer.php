@@ -60,8 +60,12 @@ function brev_customize( $c ) {
 
 	/* Boutique & boutons */
 	$c->add_section( 'brev_links', array( 'title' => 'Boutique & boutons', 'panel' => 'brev', 'description' => 'Les liens de chaque jeu, BD, accessoire et affiche se règlent dans leur fiche. Les onglets du menu se règlent dans Apparence › Menus.' ) );
-	$add( 'brev_links', 'shop_url', 'Adresse de la boutique en ligne', 'url', "L'onglet du menu qui pointe vers cette adresse est mis en valeur." );
-	$add( 'brev_links', 'item_btn', 'Bouton sur les jeux, BD et accessoires' );
+	$add( 'brev_links', 'shop_url', 'Adresse de la boutique en ligne (SumUp)', 'url', "L'onglet du menu qui pointe vers cette adresse est mis en valeur. Elle sert aussi au bouton de la page « Où trouver nos jeux »." );
+	$add( 'brev_links', 'item_btn', 'Bouton sur les jeux, BD et accessoires', 'text', 'Ce bouton mène à la page « Où trouver nos jeux ».' );
+	$add( 'brev_links', 'where_intro', 'Page « Où trouver nos jeux » : introduction', 'textarea' );
+	$add( 'brev_links', 'where_shop_title', 'Page « Où trouver nos jeux » : titre du bloc boutique en ligne' );
+	$add( 'brev_links', 'where_shop_text', 'Page « Où trouver nos jeux » : texte du bloc boutique en ligne', 'textarea' );
+	$add( 'brev_links', 'where_shop_btn', 'Page « Où trouver nos jeux » : bouton vers la boutique en ligne' );
 	$add( 'brev_links', 'play_btn', 'Bouton des jeux en ligne' );
 	$add( 'brev_links', 'video_btn', 'Bouton vidéo des fiches' );
 
@@ -85,6 +89,9 @@ function brev_customize( $c ) {
 	/* Pages */
 	$c->add_section( 'brev_pages', array( 'title' => 'Titres et introductions des pages', 'panel' => 'brev' ) );
 	foreach ( brev_types() as $k => $t ) {
+		if ( isset( $t['public'] ) && ! $t['public'] ) {
+			continue;
+		}
 		$add( 'brev_pages', 'title_' . $k, 'Page « ' . $t['name'] . ' » : titre' );
 		$add( 'brev_pages', 'intro_' . $k, 'Page « ' . $t['name'] . ' » : introduction', 'textarea' );
 	}

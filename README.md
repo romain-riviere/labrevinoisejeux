@@ -39,13 +39,13 @@ Chaque version publiée porte un tag Git : `v1.0.0`, `v1.1.0`… La version en p
 
 PHP et WordPress tournent dans **Docker** : il n'y a rien d'autre à installer pour eux. Les scripts sont écrits en bash : ils fonctionnent tels quels sur macOS et Linux, et sous Windows dans **WSL 2** (Ubuntu).
 
-| Outil | Pour quoi |
-|---|---|
-| Git | historique |
-| **Docker Desktop** | PHP et WordPress pour les tests |
-| `make`, `jq`, `zip`, `unzip`, `rsync`, `perl` | scripts |
-| GitHub CLI (`gh`) | publication |
-| Node.js | vérification JavaScript (facultatif : Docker prend le relais s'il est absent) |
+| Outil                                         | Pour quoi                                                                     |
+| --------------------------------------------- | ----------------------------------------------------------------------------- |
+| Git                                           | historique                                                                    |
+| **Docker Desktop**                            | PHP et WordPress pour les tests                                               |
+| `make`, `jq`, `zip`, `unzip`, `rsync`, `perl` | scripts                                                                       |
+| GitHub CLI (`gh`)                             | publication                                                                   |
+| Node.js                                       | vérification JavaScript (facultatif : Docker prend le relais s'il est absent) |
 
 Docker Desktop doit être **démarré** avant `make lint`, `make test`, `make site` ou `make release`.
 
@@ -76,9 +76,9 @@ Tout se fait **dans WSL 2** (un Ubuntu intégré à Windows). Les commandes `mak
    Redémarrer Windows. Au premier lancement d'**Ubuntu** (menu Démarrer), choisir un nom d'utilisateur et un mot de passe Linux.
 
 2. **Installer [Docker Desktop pour Windows](https://www.docker.com/products/docker-desktop/)**, puis :
-   - *Settings › General* : cocher **Use the WSL 2 based engine** ;
-   - *Settings › Resources › WSL integration* : activer **Ubuntu** ;
-   - *Apply & restart*.
+   - _Settings › General_ : cocher **Use the WSL 2 based engine** ;
+   - _Settings › Resources › WSL integration_ : activer **Ubuntu** ;
+   - _Apply & restart_.
 
    Vérifier dans le terminal Ubuntu : `docker info` doit répondre sans erreur.
 
@@ -118,7 +118,7 @@ Tout se fait **dans WSL 2** (un Ubuntu intégré à Windows). Les commandes `mak
 #### Remarques pour Windows
 
 - **Le dépôt doit être dans `~` (Linux).** Sous `/mnt/c/…`, Docker et les scripts sont très lents et les droits d'exécution des scripts se perdent.
-- **Éditer les fichiers** : avec [VS Code](https://code.visualstudio.com/) et l'extension *WSL*, taper `code .` dans le dossier du dépôt. Les fichiers restent accessibles depuis l'explorateur Windows à l'adresse `\\wsl$\Ubuntu\home\<utilisateur>\labrevinoisejeux`.
+- **Éditer les fichiers** : avec [VS Code](https://code.visualstudio.com/) et l'extension _WSL_, taper `code .` dans le dossier du dépôt. Les fichiers restent accessibles depuis l'explorateur Windows à l'adresse `\\wsl$\Ubuntu\home\<utilisateur>\labrevinoisejeux`.
 - **Fins de ligne** : le dépôt impose des fins de ligne Unix (fichier `.gitattributes`). Ne pas cloner le dépôt avec Git pour Windows, sinon les scripts échouent avec `$'\r': command not found`. Si cela arrive, recloner depuis Ubuntu.
 - **Site de test** : `make site` est ouvert depuis le navigateur Windows à l'adresse <http://localhost:8083>, sans réglage particulier.
 - **Zip à téléverser** : `dist/brevinoise.zip` se trouve dans `\\wsl$\Ubuntu\home\<utilisateur>\labrevinoisejeux\dist\`. Taper `explorer.exe dist` pour ouvrir ce dossier.
@@ -141,15 +141,15 @@ git commit -am "Fiches : …"
 
 Où intervenir selon le besoin :
 
-| Je veux… | Fichier(s) |
-|---|---|
-| ajouter un champ à une fiche (jeu, BD, festival…) | `inc/core/defaults.php` → `brev_types()`, champ `fields` |
-| ajouter un texte réglable dans Personnaliser | `inc/core/defaults.php` → `brev_defaults()` **et** `inc/admin/customizer.php` |
-| changer l'affichage d'une carte ou d'une fenêtre d'infos | `inc/content/template-tags.php` |
-| changer la page d'accueil, une page de liste, une fiche | `front-page.php`, `archive.php`, `single-fiche.php` |
-| changer les styles | `style.css` (couleurs : variables `--primary`, `--dark`, `--accent`, `--soft`) |
-| comportement côté navigateur (menu, filtres, carrousel, onglets) | `assets/js/theme.js` |
-| le jeu Gare au Chacal | `jeux/gare-au-chacal/game.html`, réglages dans `inc/features/game.php` |
+| Je veux…                                                         | Fichier(s)                                                                     |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| ajouter un champ à une fiche (jeu, BD, festival…)                | `inc/core/defaults.php` → `brev_types()`, champ `fields`                       |
+| ajouter un texte réglable dans Personnaliser                     | `inc/core/defaults.php` → `brev_defaults()` **et** `inc/admin/customizer.php`  |
+| changer l'affichage d'une carte ou d'une fenêtre d'infos         | `inc/content/template-tags.php`                                                |
+| changer la page d'accueil, une page de liste, une fiche          | `front-page.php`, `archive.php`, `single-fiche.php`                            |
+| changer les styles                                               | `style.css` (couleurs : variables `--primary`, `--dark`, `--accent`, `--soft`) |
+| comportement côté navigateur (menu, filtres, carrousel, onglets) | `assets/js/theme.js`                                                           |
+| le jeu Gare au Chacal                                            | `jeux/gare-au-chacal/game.html`, réglages dans `inc/features/game.php`         |
 
 Pensez à mettre à jour `brevinoise/README.md` si la manière de gérer le site change pour les administrateurs.
 
@@ -161,19 +161,19 @@ Ces données sont rattachées au thème **par des noms**. Si un nom change dans 
 
 ### Noms à ne jamais renommer ni supprimer
 
-| Nom | Ce qui y est rattaché |
-|---|---|
-| dossier `brevinoise` (nom du thème) | tous les réglages Personnaliser (`theme_mods_brevinoise`) |
-| types `brev_festival`, `brev_jeu`, `brev_escape`, `brev_bd`, `brev_adherent` | toutes les fiches |
-| adresses `festivals`, `jeux`, `escape-box`, `bandes-dessinees`, `adherents` | liens, menus, référencement |
-| champs `_brev_*` (`tags`, `link`, `video`, `gallery`, `play`, `games`, `date`, `place`, `role`, `kind`…) | contenu des fiches |
-| réglages `brev_*` de `brev_defaults()` | textes et couleurs saisis dans Personnaliser |
-| options `brev_gac`, `brev_update_url`, `brev_demo_done`, `brev_rewrite_version` | jeu en ligne, mise à jour automatique |
-| bots `skinner`, `nico`, `tan`, `tipim` et cartes `b0`…`back` du jeu | avatars et images choisis par l'admin |
-| emplacement de menu `primary` | menu principal |
-| modèle `template-contact.php` | page Contact |
-| adresse `/jouer/gare-au-chacal/` | liens « Tester le jeu » |
-| repères `<script src="../../assets/data.js"></script>` et `../../index.html#jeux` dans `game.html` | injection des réglages du jeu par WordPress |
+| Nom                                                                                                      | Ce qui y est rattaché                                     |
+| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| dossier `brevinoise` (nom du thème)                                                                      | tous les réglages Personnaliser (`theme_mods_brevinoise`) |
+| types `brev_festival`, `brev_jeu`, `brev_escape`, `brev_bd`, `brev_adherent`, `brev_vente`               | toutes les fiches                                         |
+| adresses `festivals`, `jeux`, `escape-box`, `bandes-dessinees`, `adherents`                              | liens, menus, référencement                               |
+| champs `_brev_*` (`tags`, `link`, `video`, `gallery`, `play`, `games`, `date`, `place`, `role`, `kind`…) | contenu des fiches                                        |
+| réglages `brev_*` de `brev_defaults()`                                                                   | textes et couleurs saisis dans Personnaliser              |
+| options `brev_gac`, `brev_update_url`, `brev_demo_done`, `brev_rewrite_version`                          | jeu en ligne, mise à jour automatique                     |
+| bots `skinner`, `nico`, `tan`, `tipim` et cartes `b0`…`back` du jeu                                      | avatars et images choisis par l'admin                     |
+| emplacement de menu `primary`                                                                            | menu principal                                            |
+| modèles `template-contact.php`, `template-ou-trouver.php`                                                | pages Contact et « Où trouver nos jeux »                  |
+| adresse `/jouer/gare-au-chacal/`                                                                         | liens « Tester le jeu »                                   |
+| repères `<script src="../../assets/data.js"></script>` et `../../index.html#jeux` dans `game.html`       | injection des réglages du jeu par WordPress               |
 
 ### Ce qui est permis
 
@@ -202,12 +202,12 @@ make major    # 1.1.3 → 2.0.0 : refonte (toujours compatible avec les contenus
 
 ## 5. Tester
 
-| Commande | Durée | Vérifie |
-|---|---|---|
-| `make lint` | quelques secondes | syntaxe PHP 7.4 et 8.3, JavaScript (y compris le jeu), en-tête du thème, version dans le titre de `brevinoise/README.md`, repères du jeu, fichiers parasites |
-| `make compat` | quelques secondes | aucun nom de la section 4 retiré depuis la dernière version publiée |
-| `make test` | ~1 min | répétition générale de la mise à jour (ci-dessous), sur PHP 7.4 / WordPress 6.1 puis PHP 8.3 / WordPress récent |
-| `make verifier` | ~1 min | les trois |
+| Commande        | Durée             | Vérifie                                                                                                                                                      |
+| --------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `make lint`     | quelques secondes | syntaxe PHP 7.4 et 8.3, JavaScript (y compris le jeu), en-tête du thème, version dans le titre de `brevinoise/README.md`, repères du jeu, fichiers parasites |
+| `make compat`   | quelques secondes | aucun nom de la section 4 retiré depuis la dernière version publiée                                                                                          |
+| `make test`     | ~1 min            | répétition générale de la mise à jour (ci-dessous), sur PHP 7.4 / WordPress 6.1 puis PHP 8.3 / WordPress récent                                              |
+| `make verifier` | ~1 min            | les trois                                                                                                                                                    |
 
 ### `make compat`
 
@@ -259,7 +259,8 @@ make release
 2. lance `lint`, `compat` et le test de mise à jour sur les deux versions de PHP ;
 3. construit `dist/brevinoise-X.Y.Z.zip`, `dist/brevinoise.zip` et `dist/brevinoise-update.json` (fichiers commités uniquement) ;
 4. affiche un résumé et **demande confirmation** ;
-5. crée le tag `vX.Y.Z`, pousse sur GitHub et publie la release avec les trois fichiers.
+5. ajoute la version en tête du tableau « Historique » de ce README (à partir des messages de commit du thème) et commite `Historique : vX.Y.Z` ;
+6. crée le tag `vX.Y.Z`, pousse sur GitHub et publie la release avec les trois fichiers.
 
 Si une étape échoue, rien n'est envoyé.
 
@@ -293,7 +294,8 @@ Télécharger `brevinoise.zip` depuis la release précédente sur GitHub et le t
    ```
 
    Cette adresse pointe toujours vers la dernière release : elle n'est jamais à changer.
-3. *(Facultatif)* **Apparence › Thèmes › La Brévinoise › Activer les mises à jour automatiques.**
+
+3. _(Facultatif)_ **Apparence › Thèmes › La Brévinoise › Activer les mises à jour automatiques.**
 
 Tant que le dépôt est privé ou qu'aucune release n'est publiée, cette adresse ne répond pas. WordPress l'ignore simplement, sans erreur.
 
@@ -310,6 +312,7 @@ brevinoise/
 ├── archive.php            pages de liste des cinq types
 ├── single-fiche.php       présentation d'un jeu, d'une BD, d'une escape box
 ├── template-contact.php   modèle de la page Contact
+├── template-ou-trouver.php modèle de la page « Où trouver nos jeux »
 ├── inc/                   le code PHP, rangé par rôle
 │   ├── core/              socle : defaults.php (registre central), setup.php
 │   ├── content/           types de contenu (post-types.php) et affichage (template-tags.php)
@@ -345,19 +348,20 @@ Presque tout le thème est piloté par trois listes :
   - l'import de démonstration.
 
   Types de champs disponibles : `text`, `url`, `games`, `gallery`, `play`, `kind`. Un nouveau type demande de compléter l'affichage et l'enregistrement dans `inc/content/post-types.php`.
+
 - **`brev_nav_games()`** : les jeux jouables dans le navigateur, fournis dans `jeux/`.
 
 ### Autres fichiers de `inc/`
 
-| Fichier | Rôle |
-|---|---|
-| `core/setup.php` | fonctions WordPress du thème, styles et scripts, couleurs Personnaliser injectées en variables CSS, ordre d'affichage (champ « Ordre » puis plus récent), recalcul des adresses à chaque changement de version, menu |
-| `content/post-types.php` | types de contenu, formulaire « Informations », enregistrement des champs, éditeur classique forcé |
-| `admin/customizer.php` | panneau « La Brévinoise » de Personnaliser ; chaque clé doit exister dans `brev_defaults()` (vérifié par `make lint`) |
-| `content/template-tags.php` | fonctions d'affichage : cartes, fenêtres d'infos, en-têtes de page, galerie, lecteur vidéo ; renvoie les fiches jeu / escape / BD vers `single-fiche.php` |
-| `features/contact.php` | envoi du formulaire de contact par e-mail (jeton de sécurité, champ piège anti-robots `site_web`) |
-| `features/game.php` | page d'administration « Gare au Chacal » (option `brev_gac`) et affichage public du jeu |
-| `admin/tools.php` | page « La Brévinoise : outils » : import de démo, export / import des réglages, adresse et vérification des mises à jour |
+| Fichier                     | Rôle                                                                                                                                                                                                                 |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core/setup.php`            | fonctions WordPress du thème, styles et scripts, couleurs Personnaliser injectées en variables CSS, ordre d'affichage (champ « Ordre » puis plus récent), recalcul des adresses à chaque changement de version, menu |
+| `content/post-types.php`    | types de contenu, formulaire « Informations », enregistrement des champs, éditeur classique forcé                                                                                                                    |
+| `admin/customizer.php`      | panneau « La Brévinoise » de Personnaliser ; chaque clé doit exister dans `brev_defaults()` (vérifié par `make lint`)                                                                                                |
+| `content/template-tags.php` | fonctions d'affichage : cartes, fenêtres d'infos, en-têtes de page, galerie, lecteur vidéo ; renvoie les fiches jeu / escape / BD vers `single-fiche.php`                                                            |
+| `features/contact.php`      | envoi du formulaire de contact par e-mail (jeton de sécurité, champ piège anti-robots `site_web`)                                                                                                                    |
+| `features/game.php`         | page d'administration « Gare au Chacal » (option `brev_gac`) et affichage public du jeu                                                                                                                              |
+| `admin/tools.php`           | page « La Brévinoise : outils » : import de démo, export / import des réglages, adresse et vérification des mises à jour                                                                                             |
 
 ### Le jeu en ligne Gare au Chacal
 
@@ -374,37 +378,45 @@ Ouvert directement dans un navigateur (hors WordPress), le jeu utilise ses régl
 `brev_check_update()` (`inc/admin/tools.php`) s'accroche à la vérification des mises à jour de WordPress. Elle lit le JSON dont l'adresse est enregistrée dans l'option `brev_update_url` :
 
 ```json
-{ "version": "1.2.0", "package": "https://…/brevinoise-1.2.0.zip", "url": "https://…" }
+{
+  "version": "1.2.0",
+  "package": "https://…/brevinoise-1.2.0.zip",
+  "url": "https://…"
+}
 ```
 
 Si `version` est supérieure à la version installée, WordPress propose la mise à jour et télécharge `package`. Ce fichier est produit par `make build` et publié par `make release`.
 
 ### Gabarits et ressources
 
-| Fichier | Rôle |
-|---|---|
-| `front-page.php` | accueil (encadré principal, festivals, jeux, escape box, BD) |
-| `archive.php` | pages de liste des cinq types |
-| `single-fiche.php` | page de présentation d'un jeu, d'une BD ou d'une escape box : image, étiquettes, boutons, carrousel, onglet vidéo |
-| `template-contact.php` | modèle de page « Contact » |
-| `header.php`, `footer.php`, `index.php` | en-tête, pied de page, gabarit de secours |
-| `assets/js/theme.js` | JavaScript sans dépendance : menu mobile, recherche et filtres, fenêtres d'infos (contenu dans des `<template id="pop-…">`), carrousels `[data-carousel]`, onglets |
-| `assets/js/admin-*.js`, `assets/css/admin.css` | sélecteur d'images du jeu, galerie des fiches |
-| `demo/img/` | images du contenu de démonstration |
+| Fichier                                        | Rôle                                                                                                                                                               |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `front-page.php`                               | accueil (encadré principal, festivals, jeux, escape box, BD)                                                                                                       |
+| `archive.php`                                  | pages de liste des cinq types                                                                                                                                      |
+| `single-fiche.php`                             | page de présentation d'un jeu, d'une BD ou d'une escape box : image, étiquettes, boutons, carrousel, onglet vidéo                                                  |
+| `template-contact.php`                         | modèle de page « Contact »                                                                                                                                         |
+| `template-ou-trouver.php`                      | modèle de page « Où trouver nos jeux » : bloc boutique en ligne (SumUp) puis points de vente groupés par type (distributeurs, physiques, en ligne)                 |
+| `header.php`, `footer.php`, `index.php`        | en-tête, pied de page, gabarit de secours                                                                                                                          |
+| `assets/js/theme.js`                           | JavaScript sans dépendance : menu mobile, recherche et filtres, fenêtres d'infos (contenu dans des `<template id="pop-…">`), carrousels `[data-carousel]`, onglets |
+| `assets/js/admin-*.js`, `assets/css/admin.css` | sélecteur d'images du jeu, galerie des fiches                                                                                                                      |
+| `demo/img/`                                    | images du contenu de démonstration                                                                                                                                 |
 
 ## 9. Historique
 
-Les premières versions ont été livrées sous forme de zips. Elles sont reprises comme commits, à la date de chaque zip :
+Les versions sont listées de la plus récente à la plus ancienne. `make release` ajoute automatiquement la nouvelle version en tête (voir `scripts/historique.sh`). Les premières versions ont été livrées sous forme de zips ; elles sont reprises comme commits, à la date de chaque zip.
 
-| Tag | Changement |
-|---|---|
-| — | maquette statique d'origine (retirée du dépôt ensuite, récupérable dans l'historique Git) |
-| `v1.0.0` | premier thème WordPress |
-| — | encart « Escape Box & accessoires » sur l'accueil (version restée 1.0.0) |
-| — | champ et bouton « Lien vidéo » (version restée 1.0.0) |
-| `v1.1.0` | pages de présentation des jeux, BD et escape box, galerie d'images |
-| `v1.1.1` | carrousel dans la colonne de droite |
-| `v1.1.2` | hauteur fixe du carrousel, images sans déformation |
-| `v1.1.3` | étiquettes et boutons sous l'image (**version en production**) |
+| Tag      | Changement                                                                                                                                                                                                                                      |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `v1.3.0` | adhérents : portrait cliquable vers sa page, champs « Libellé du lien » et « Lien » (bouton vers un site externe), liste des jeux et projets sur la page ; fenêtre d'infos légèrement agrandie ; texte de l'accueil réduit sur mobile           |
+| `v1.2.1` | accueil : titre centré au-dessus, image à droite avec bandeau de texte réglable (`hero_art_label`) ; code de `inc/` rangé en sous-dossiers (`core/`, `content/`, `features/`, `admin/`) et `assets/` en `css/` et `js/` ; `style.css` reformaté |
+| `v1.2.0` | accueil : colonnes texte/image 7/3, image affichée entière ; boutons boutique en jaune (comme « Tester le jeu ») ; `LISEZMOI.txt` remplacé par `README.md` dans le thème                                                                        |
+| `v1.1.3` | étiquettes et boutons sous l'image (version en production à la mise en place du dépôt)                                                                                                                                                          |
+| `v1.1.2` | hauteur fixe du carrousel, images sans déformation                                                                                                                                                                                              |
+| `v1.1.1` | carrousel dans la colonne de droite                                                                                                                                                                                                             |
+| `v1.1.0` | pages de présentation des jeux, BD et escape box, galerie d'images                                                                                                                                                                              |
+| —        | champ et bouton « Lien vidéo » (version restée 1.0.0)                                                                                                                                                                                           |
+| —        | encart « Escape Box & accessoires » sur l'accueil (version restée 1.0.0)                                                                                                                                                                        |
+| `v1.0.0` | premier thème WordPress                                                                                                                                                                                                                         |
+| —        | maquette statique d'origine (retirée du dépôt ensuite, récupérable dans l'historique Git)                                                                                                                                                       |
 
-Voir `git log` pour le détail.
+Voir `git log` pour le détail. Les tags `vX.Y.Z` sont la référence : le dernier est la version en production.

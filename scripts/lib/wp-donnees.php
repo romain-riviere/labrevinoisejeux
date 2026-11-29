@@ -9,6 +9,14 @@
 
 brev_import_demo();
 
+/* En production, l'onglet « Boutique » du menu pointe directement vers la boutique SumUp.
+   (L'import de démo des anciennes versions y mettait la page « Où trouver nos jeux ».) */
+foreach ( wp_get_nav_menu_items( get_nav_menu_locations()['primary'] ) as $it ) {
+	if ( 'Boutique' === $it->title ) {
+		update_post_meta( $it->ID, '_menu_item_url', 'https://la-brevinoise-jeux.sumupstore.com/' );
+	}
+}
+
 /* Textes et couleurs personnalisés (Apparence › Personnaliser). */
 $mods = array(
 	'hero_title'    => 'Des jeux drôles, rapides et fédérateurs, créés à Saint-Mars-De-Coutais TEST',

@@ -64,6 +64,102 @@ function brev_play_url( $p ) {
 }
 
 /**
+ * Adresse de la page « Où trouver nos jeux » (cible des boutons « Voir dans la boutique »).
+ *
+ * @return string
+ */
+function brev_where_url() {
+	$id = brev_where_page_id();
+	return $id ? get_permalink( $id ) : home_url( '/ou-trouver-nos-jeux/' );
+}
+
+/**
+ * Page « Où trouver nos jeux » : celle qui utilise le modèle, sinon celle dont l'adresse est ou-trouver-nos-jeux.
+ *
+ * @return int
+ */
+function brev_where_page_id() {
+	$p = get_posts(
+		array(
+			'post_type'   => 'page',
+			'meta_key'    => '_wp_page_template',
+			'meta_value'  => 'template-ou-trouver.php',
+			'numberposts' => 1,
+			'fields'      => 'ids',
+		)
+	);
+	if ( $p ) {
+		return (int) $p[0];
+	}
+	$page = get_page_by_path( 'ou-trouver-nos-jeux' );
+	return $page ? (int) $page->ID : 0;
+}
+
+add_filter( 'template_include', 'brev_where_template' );
+/**
+ * La page /ou-trouver-nos-jeux/ existante prend le modèle du thème sans réglage à faire.
+ * Un modèle enregistré par l'ancien thème (absent de celui-ci) est ignoré ; un modèle de notre thème choisi à la main est respecté.
+ *
+ * @param string $tpl Modèle prévu par WordPress.
+ * @return string
+ */
+function brev_where_template( $tpl ) {
+	if ( ! is_page( 'ou-trouver-nos-jeux' ) || ! file_exists( BREV_DIR . '/template-ou-trouver.php' ) ) {
+		return $tpl;
+	}
+	$chosen = get_page_template_slug();
+	if ( $chosen && array_key_exists( $chosen, wp_get_theme()->get_page_templates() ) ) {
+		return $tpl;
+	}
+	return BREV_DIR . '/template-ou-trouver.php';
+}
+
+/**
+ * Fiches « Points de vente » d'une sorte, dans l'ordre d'affichage.
+ *
+ * @param string $kind Clé de brev_sale_kinds().
+ * @return WP_Post[]
+ */
+function brev_sales( $kind ) {
+	return get_posts(
+		array(
+			'post_type'   => brev_types()['vente']['pt'],
+			'numberposts' => -1,
+			'orderby'     => array( 'menu_order' => 'ASC', 'title' => 'ASC' ),
+			'meta_key'    => '_brev_sale',
+			'meta_value'  => $kind,
+		)
+	);
+}
+
+/**
+ * Carte d'un point de vente.
+ *
+ * @param WP_Post $p Fiche.
+ */
+function brev_sale_card( $p ) {
+	$img  = brev_img( $p, 'medium' );
+	$info = array_filter( array( get_post_meta( $p->ID, '_brev_city', true ), get_post_meta( $p->ID, '_brev_address', true ) ) );
+	$link = get_post_meta( $p->ID, '_brev_link', true );
+	$desc = brev_desc( $p );
+	echo '<div class="box sale">';
+	if ( $img ) {
+		echo '<img class="sale-logo" src="' . esc_url( $img ) . '" alt="" loading="lazy">';
+	}
+	echo '<h3>' . esc_html( get_the_title( $p ) ) . '</h3>';
+	if ( $info ) {
+		echo '<p class="sale-info">' . esc_html( implode( ' · ', $info ) ) . '</p>';
+	}
+	if ( $desc ) {
+		echo wp_kses_post( wpautop( esc_html( $desc ) ) );
+	}
+	if ( $link ) {
+		echo '<p><a class="btn sm" href="' . esc_url( $link ) . '" target="_blank" rel="noopener">Voir le site →</a></p>';
+	}
+	echo '</div>';
+}
+
+/**
  * Initiales d'un nom.
  *
  * @param string $name Nom.
@@ -99,7 +195,6 @@ function brev_tags( $p ) {
  * @param bool    $is_new Badge « Nouveau ».
  */
 function brev_card( $p, $is_new = false ) {
-	$link  = get_post_meta( $p->ID, '_brev_link', true );
 	$kind  = get_post_meta( $p->ID, '_brev_kind', true );
 	$play  = brev_play_url( $p );
 	$video = get_post_meta( $p->ID, '_brev_video', true );
@@ -117,19 +212,15 @@ function brev_card( $p, $is_new = false ) {
 		echo '<span class="tag">' . esc_html( $t ) . '</span>';
 	}
 	echo '</div>';
-	if ( $link || $play || $video ) {
-		echo '<div class="cbtns">';
-		if ( $link ) {
-			echo '<a class="btn sm shop" href="' . esc_url( $link ) . '" target="_blank" rel="noopener">' . esc_html( brev_mod( 'item_btn' ) ) . ' →</a>';
-		}
-		if ( $play ) {
-			echo '<a class="btn sm play" href="' . esc_url( $play ) . '">▶ ' . esc_html( brev_mod( 'play_btn' ) ) . '</a>';
-		}
-		if ( $video ) {
-			echo '<a class="btn sm video" href="' . esc_url( get_permalink( $p ) . '#video' ) . '">🎬 ' . esc_html( brev_mod( 'video_btn' ) ) . '</a>';
-		}
-		echo '</div>';
+	echo '<div class="cbtns">';
+	echo '<a class="btn sm shop" href="' . esc_url( brev_where_url() ) . '">' . esc_html( brev_mod( 'item_btn' ) ) . ' →</a>';
+	if ( $play ) {
+		echo '<a class="btn sm play" href="' . esc_url( $play ) . '">▶ ' . esc_html( brev_mod( 'play_btn' ) ) . '</a>';
 	}
+	if ( $video ) {
+		echo '<a class="btn sm video" href="' . esc_url( get_permalink( $p ) . '#video' ) . '">🎬 ' . esc_html( brev_mod( 'video_btn' ) ) . '</a>';
+	}
+	echo '</div>';
 	echo '</div></article>';
 }
 

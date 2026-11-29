@@ -16,6 +16,7 @@ add_action( 'init', 'brev_register_types' );
 function brev_register_types() {
 	$pos = 5;
 	foreach ( brev_types() as $k => $t ) {
+		$public = ! isset( $t['public'] ) || $t['public'];
 		register_post_type(
 			$t['pt'],
 			array(
@@ -37,9 +38,10 @@ function brev_register_types() {
 					'remove_featured_image' => 'Retirer l’image',
 					'use_featured_image' => 'Utiliser comme ' . strtolower( $t['img'] ),
 				),
-				'public'        => true,
-				'has_archive'   => $t['slug'],
-				'rewrite'       => array( 'slug' => $t['slug'], 'with_front' => false ),
+				'public'        => $public,
+				'show_ui'       => true,
+				'has_archive'   => $public ? $t['slug'] : false,
+				'rewrite'       => $public ? array( 'slug' => $t['slug'], 'with_front' => false ) : false,
 				'menu_icon'     => $t['icon'],
 				'menu_position' => $pos++,
 				'supports'      => array( 'title', 'editor', 'thumbnail', 'page-attributes' ),
@@ -144,6 +146,12 @@ function brev_render_fields( $post, $box ) {
 				printf( '<option value="%s" %s>%s (version navigateur)</option>', esc_attr( $gid ), selected( $val, $gid, false ), esc_html( $g['title'] ) );
 			}
 			echo '</select>';
+		} elseif ( 'salekind' === $type ) {
+			echo '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $id ) . '">';
+			foreach ( brev_sale_kinds() as $o => $l ) {
+				printf( '<option value="%s" %s>%s</option>', esc_attr( $o ), selected( $val ? $val : 'distributeur', $o, false ), esc_html( $l['one'] ) );
+			}
+			echo '</select>';
 		} elseif ( 'kind' === $type ) {
 			echo '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $id ) . '">';
 			foreach ( array( 'Escape Box', 'Accessoire' ) as $o ) {
@@ -195,6 +203,8 @@ function brev_save_fields( $post_id, $post ) {
 				$v = array_key_exists( $raw, brev_nav_games() ) ? $raw : '';
 			} elseif ( 'gallery' === $type ) {
 				$v = implode( ',', array_filter( array_map( 'absint', explode( ',', (string) $raw ) ) ) );
+			} elseif ( 'salekind' === $type ) {
+				$v = array_key_exists( $raw, brev_sale_kinds() ) ? $raw : 'distributeur';
 			} elseif ( 'kind' === $type ) {
 				$v = 'Accessoire' === $raw ? 'Accessoire' : 'Escape Box';
 			} else {

@@ -11,7 +11,6 @@ the_post();
 $p     = get_post();
 $k     = brev_key_of( $p->post_type );
 $title = get_the_title( $p );
-$link  = get_post_meta( $p->ID, '_brev_link', true );
 $kind  = get_post_meta( $p->ID, '_brev_kind', true );
 $play  = brev_play_url( $p );
 $img   = brev_img( $p );
@@ -40,9 +39,7 @@ brev_pagehead( $title );
 				</div>
 			<?php endif; ?>
 			<div class="cbtns">
-				<?php if ( $link ) : ?>
-					<a class="btn shop" href="<?php echo esc_url( $link ); ?>" target="_blank" rel="noopener"><?php echo esc_html( brev_mod( 'item_btn' ) ); ?> →</a>
-				<?php endif; ?>
+				<a class="btn shop" href="<?php echo esc_url( brev_where_url() ); ?>"><?php echo esc_html( brev_mod( 'item_btn' ) ); ?> →</a>
 				<?php if ( $play ) : ?>
 					<a class="btn play" href="<?php echo esc_url( $play ); ?>">▶ <?php echo esc_html( brev_mod( 'play_btn' ) ); ?></a>
 				<?php endif; ?>

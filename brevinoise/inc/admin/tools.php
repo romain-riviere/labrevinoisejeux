@@ -326,6 +326,14 @@ function brev_import_demo() {
 			update_post_meta( $cid, '_wp_page_template', 'template-contact.php' );
 		}
 	}
+	brev_demo_post( 'vente', array( 'title' => 'MAD Distribution', 'sale' => 'distributeur', 'desc' => 'Notre distributeur officiel : plus de 700 boutiques en France, en Belgique et en Suisse.' ), 0 );
+	$where = get_page_by_path( 'ou-trouver-nos-jeux' );
+	if ( ! $where ) {
+		$wid = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Où trouver nos jeux', 'post_name' => 'ou-trouver-nos-jeux', 'post_content' => '' ) );
+		if ( $wid && ! is_wp_error( $wid ) ) {
+			update_post_meta( $wid, '_wp_page_template', 'template-ou-trouver.php' );
+		}
+	}
 	$hero = brev_demo_image( 'setting.webp', 'Une Histoire Extraordinaire, partie en cours' );
 	if ( $hero && ! get_theme_mod( 'brev_hero_image' ) ) {
 		set_theme_mod( 'brev_hero_image', wp_get_attachment_image_url( $hero, 'large' ) );

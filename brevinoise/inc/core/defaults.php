@@ -22,8 +22,12 @@ function brev_defaults() {
 		'color_dark'       => '#001148',
 		'color_accent'     => '#f7c31b',
 		'color_soft'       => '#eef2f8',
-		'shop_url'         => 'https://www.labrevinoise.fr/ou-trouver-nos-jeux/',
+		'shop_url'         => 'https://la-brevinoise-jeux.sumupstore.com/',
 		'item_btn'         => 'Voir dans la boutique',
+		'where_intro'      => 'Nos jeux se trouvent en ligne, chez nos distributeurs et dans de nombreuses boutiques en France, en Belgique et en Suisse.',
+		'where_shop_title' => 'Boutique en ligne',
+		'where_shop_text'  => 'Achetez nos jeux, BD et accessoires directement dans la boutique en ligne de La Brévinoise Jeux. Nous sommes une petite équipe : les délais de livraison peuvent varier.',
+		'where_shop_btn'   => 'Accéder à la boutique',
 		'play_btn'         => 'Tester le jeu',
 		'video_btn'        => 'Voir la vidéo',
 		'hero_image'       => '',
@@ -114,7 +118,7 @@ function brev_types() {
 			'img'    => 'Visuel de la boîte',
 			'fields' => array(
 				'tags'     => array( 'Étiquettes', 'text', 'Séparées par des virgules : 2–5 joueurs, 8 ans +, 30 min' ),
-				'link'     => array( 'Lien vers la boutique', 'url', 'Adresse du jeu dans la boutique : utilisée par le bouton boutique.' ),
+				'link'     => array( 'Lien vers la boutique (plus utilisé)', 'url', 'Plus utilisé : le bouton « Voir dans la boutique » mène à la page « Où trouver nos jeux ».' ),
 				'video'    => array( 'Lien vidéo', 'url', 'Lien YouTube, Vimeo ou fichier .mp4 : la vidéo s’affiche dans l’onglet « Vidéo » de la page de présentation. Vide = pas d’onglet.' ),
 				'gallery'  => array( 'Galerie d’images', 'gallery', 'Photos en plus de l’image principale : elles forment le carrousel de la page de présentation. Vide = pas de carrousel.' ),
 				'play'     => array( 'Jeu en ligne associé', 'play', 'Ajoute le bouton « Tester le jeu » sur la fiche.' ),
@@ -131,7 +135,7 @@ function brev_types() {
 			'fields' => array(
 				'kind'     => array( 'Catégorie', 'kind', '' ),
 				'tags'     => array( 'Étiquettes', 'text', 'Séparées par des virgules' ),
-				'link'     => array( 'Lien vers la boutique', 'url', 'Adresse du produit dans la boutique : utilisée par le bouton boutique.' ),
+				'link'     => array( 'Lien vers la boutique (plus utilisé)', 'url', 'Plus utilisé : le bouton « Voir dans la boutique » mène à la page « Où trouver nos jeux ».' ),
 				'video'    => array( 'Lien vidéo', 'url', 'Lien YouTube, Vimeo ou fichier .mp4 : la vidéo s’affiche dans l’onglet « Vidéo » de la page de présentation. Vide = pas d’onglet.' ),
 				'gallery'  => array( 'Galerie d’images', 'gallery', 'Photos en plus de l’image principale : elles forment le carrousel de la page de présentation. Vide = pas de carrousel.' ),
 				'play'     => array( 'Jeu en ligne associé', 'play', 'Ajoute le bouton « Tester le jeu ».' ),
@@ -147,7 +151,7 @@ function brev_types() {
 			'img'    => 'Couverture',
 			'fields' => array(
 				'tags' => array( 'Étiquettes', 'text', 'Auteurs, nombre de pages, date…' ),
-				'link' => array( 'Lien vers la boutique', 'url', "Adresse de l'album dans la boutique : utilisée par le bouton boutique." ),
+				'link' => array( 'Lien vers la boutique (plus utilisé)', 'url', 'Plus utilisé : le bouton « Voir dans la boutique » mène à la page « Où trouver nos jeux ».' ),
 				'video'    => array( 'Lien vidéo', 'url', 'Lien YouTube, Vimeo ou fichier .mp4 : la vidéo s’affiche dans l’onglet « Vidéo » de la page de présentation. Vide = pas d’onglet.' ),
 				'gallery'  => array( 'Galerie d’images', 'gallery', 'Photos en plus de l’image principale : elles forment le carrousel de la page de présentation. Vide = pas de carrousel.' ),
 			),
@@ -166,6 +170,34 @@ function brev_types() {
 				'link'       => array( 'Lien', 'url', 'Site externe de l’adhérent (portfolio, réseau social…). Vide = pas de bouton.' ),
 			),
 		),
+		'vente'    => array(
+			'pt'     => 'brev_vente',
+			'slug'   => 'points-de-vente',
+			'public' => false,
+			'name'   => 'Points de vente',
+			'one'    => 'Point de vente',
+			'icon'   => 'dashicons-store',
+			'img'    => 'Logo (facultatif)',
+			'fields' => array(
+				'sale'    => array( 'Type', 'salekind', 'Distributeur, boutique physique ou boutique en ligne : détermine la section de la page « Où trouver nos jeux ».' ),
+				'city'    => array( 'Ville', 'text', 'Ex. : Nantes (44). Laisser vide pour une boutique en ligne.' ),
+				'address' => array( 'Adresse', 'text', 'Facultatif.' ),
+				'link'    => array( 'Site web', 'url', 'Affiché sous la forme d’un bouton. Vide = pas de bouton.' ),
+			),
+		),
+	);
+}
+
+/**
+ * Les sortes de points de vente : clé enregistrée => libellés (singulier, pluriel).
+ *
+ * @return array
+ */
+function brev_sale_kinds() {
+	return array(
+		'distributeur' => array( 'one' => 'Distributeur', 'many' => 'Distributeurs' ),
+		'physique'     => array( 'one' => 'Point de vente physique', 'many' => 'Points de vente physiques' ),
+		'en-ligne'     => array( 'one' => 'Boutique en ligne', 'many' => 'Boutiques en ligne' ),
 	);
 }
 

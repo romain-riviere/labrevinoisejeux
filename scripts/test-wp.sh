@@ -133,6 +133,13 @@ liens_adherent() { # liens_adherent <titre> <libellé> <adresse>
 liens_adherent "Damien Marquis (Tipim)" "Découvrir mon travail TEST" "https://exemple.test/damien"
 liens_adherent "Lÿa" "" "https://exemple.test/lya"
 
+# Page « Où trouver nos jeux » et points de vente : ajoutés en 1.4.0, inconnus de la version publiée.
+# La page existe déjà sur le vrai site (sans modèle choisi) : on la reproduit telle quelle.
+wp post create --post_type=page --post_status=publish --post_title="Où trouver nos jeux" --post_name=ou-trouver-nos-jeux --post_content="[av_textblock]ancien contenu[/av_textblock]" --meta_input='{"_wp_page_template":"page-ancien-theme.php"}' >/dev/null
+vente="$(wp post create --post_type=brev_vente --post_status=publish --post_title="Distributeur TEST" --porcelain)"
+wp post meta update "$vente" _brev_sale distributeur >/dev/null
+wp post meta update "$vente" _brev_link "https://exemple.test/distributeur" >/dev/null
+
 etape "Visite des pages publiques"
 echecs=0
 visiter() { # visiter <adresse> [texte attendu…]
@@ -152,11 +159,13 @@ visiter() { # visiter <adresse> [texte attendu…]
 n=0
 for u in $(jq -r '.adresses[]' "$TEST/apres.json"); do visiter "$u"; n=$((n + 1)); done
 visiter "$url/" "Des jeux drôles, rapides et fédérateurs, créés à Saint-Mars-De-Coutais TEST" "--primary:#11336a" "--logo:96px" "© La Brévinoise Jeux TEST"
+visiter "$url/" 'href="https://la-brevinoise-jeux.sumupstore.com/">Boutique'
 visiter "$url/jeux/" "Les jeux" "© La Brévinoise Jeux TEST"
 visiter "$(jq -r '.fiches[] | select(.titre == "Surf and Cats") | .adresse' "$TEST/apres.json")" "Étiquette TEST" "TESTvideo01"
 visiter "$(jq -r '.fiches[] | select(.titre == "Damien Marquis (Tipim)") | .adresse' "$TEST/apres.json")" "Découvrir mon travail TEST" "https://exemple.test/damien"
 visiter "$(jq -r '.fiches[] | select(.titre == "Lÿa") | .adresse' "$TEST/apres.json")" "Visiter le site" "https://exemple.test/lya"
 visiter "$url/jouer/gare-au-chacal/" "BREV_GAME_CFG" "NicoTEST" "Bravo TEST"
+visiter "$url/ou-trouver-nos-jeux/" "Boutique en ligne" "Distributeurs" "Distributeur TEST" "https://exemple.test/distributeur" "sumupstore.com"
 visiter "$url/contact/" "Une question sur nos jeux, une commande pour votre boutique ou une animation pour votre événement ? Écrivez-nous. TEST"
 [ "$echecs" -eq 0 ] && ok "$n pages visitées, textes personnalisés présents"
 

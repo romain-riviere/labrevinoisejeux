@@ -1,4 +1,4 @@
-# Thème WordPress « La Brévinoise » — version 1.3.0
+# Thème WordPress « La Brévinoise » — version 1.4.0
 
 Guide pour les personnes qui gèrent le site. Pour modifier le code du thème ou publier une version, voir le [README du dépôt](https://github.com/romain-riviere/labrevinoisejeux#readme).
 
@@ -17,6 +17,7 @@ Uniquement une fois connecté en administrateur.
 | Je veux modifier… | Où |
 |---|---|
 | Festivals (affiches), Jeux de société, Escape Box & accessoires, Bandes dessinées, Adhérents | Menus du même nom à gauche. Titre, description, image (à droite), liens, jeux associés, « Ordre » (0 = en premier). À ordre égal, les fiches les plus récentes passent en premier. |
+| Distributeurs et points de vente (physiques ou en ligne) de la page « Où trouver nos jeux » | Menu **« Points de vente »** : un élément par distributeur ou boutique. Choisir son **Type** (distributeur, physique, en ligne), la ville, l'adresse et le site web. Le champ « Ordre » règle l'ordre dans chaque section. |
 | Couleurs, taille du logo, lien de la boutique, textes des boutons, de l'accueil, des pages, du contact et du pied de page | **Apparence › Personnaliser › La Brévinoise** |
 | Logo | **Apparence › Personnaliser › Identité du site** |
 | Onglets du menu | **Apparence › Menus** |
@@ -29,6 +30,14 @@ Un clic sur l'image ou le titre d'un jeu, d'une BD, d'une escape box ou d'un acc
 
 - Le carrousel se remplit avec le champ « Galerie d'images » de la fiche.
 - La vidéo vient du champ « Lien vidéo ».
+
+### Page « Où trouver nos jeux »
+
+Le bouton « Voir dans la boutique » des jeux, BD, escape box et accessoires mène à cette page. Elle présente la boutique en ligne SumUp, puis les distributeurs et points de vente. Le bouton **Boutique** du menu, lui, mène toujours directement à la boutique en ligne.
+
+- La page `/ou-trouver-nos-jeux/` utilise automatiquement ce modèle. Pour une autre page, choisir le modèle « Où trouver nos jeux » dans ses attributs.
+- Le texte d'introduction et le bloc boutique se règlent dans **Personnaliser › La Brévinoise › Boutique & boutons**.
+- Les champs « Lien vers la boutique » des fiches ne sont plus utilisés.
 
 ## Formulaire de contact
 
@@ -57,5 +66,6 @@ La page **Apparence › La Brévinoise : outils** permet aussi d'exporter et d'i
 | `archive.php` | pages Festivals, Jeux, Escape Box, BD, Adhérents |
 | `single-fiche.php` | page de présentation d'un jeu, d'une BD ou d'une escape box |
 | `template-contact.php` | modèle de la page Contact |
+| `template-ou-trouver.php` | modèle de la page « Où trouver nos jeux » |
 | `jeux/gare-au-chacal/` | le jeu en ligne |
 | `demo/img/` | images du contenu de démonstration |
