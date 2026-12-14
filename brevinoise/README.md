@@ -1,4 +1,4 @@
-# Thème WordPress « La Brévinoise » — version 1.5.0
+# Thème WordPress « La Brévinoise » — version 1.5.1
 
 Guide pour les personnes qui gèrent le site. Pour modifier le code du thème ou publier une version, voir le [README du dépôt](https://github.com/romain-riviere/labrevinoisejeux#readme).
 
@@ -33,7 +33,7 @@ Un clic sur l'image ou le titre d'un jeu, d'une BD, d'une escape box ou d'un acc
 
 ### Page « Où trouver nos jeux »
 
-Le bouton « Voir dans la boutique » des jeux, BD, escape box et accessoires mène à cette page, sauf si le champ « Lien vers la boutique » de la fiche est rempli : il mène alors directement à cette adresse, dans un nouvel onglet. Elle présente la boutique en ligne SumUp, puis les distributeurs et points de vente. Le bouton **Boutique** du menu, lui, mène toujours directement à la boutique en ligne.
+Le bouton « Voir dans la boutique » des jeux, BD, escape box et accessoires mène à cette page, sauf si le champ « Lien vers la boutique » de la fiche est rempli : il mène alors directement à cette adresse, dans un nouvel onglet. Elle présente la boutique en ligne SumUp, puis les distributeurs et points de vente. Le bouton **Boutique** du menu mène aussi à cette page, dans le même onglet ; la boutique en ligne SumUp s'ouvre depuis le bouton de cette page.
 
 - La page `/ou-trouver-nos-jeux/` utilise automatiquement ce modèle. Pour une autre page, choisir le modèle « Où trouver nos jeux » dans ses attributs.
 - Le texte d'introduction et le bloc boutique se règlent dans **Personnaliser › La Brévinoise › Boutique & boutons**.
