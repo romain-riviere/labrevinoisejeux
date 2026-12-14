@@ -341,13 +341,13 @@ Toutes les fonctions du thème commencent par `brev_`.
 Presque tout le thème est piloté par trois listes :
 
 - **`brev_defaults()`** : chaque réglage de Personnaliser avec sa valeur par défaut. Ils se lisent avec `brev_mod( 'cle' )`, qui appelle `get_theme_mod( 'brev_cle' )`.
-- **`brev_types()`** : les cinq types de contenu (`festival`, `jeu`, `escape`, `bd`, `adherent`). Chacun donne son type WordPress `brev_*`, son adresse, ses libellés et ses champs `nom => [libellé, type, aide]`. À partir de cette liste sont générés automatiquement :
+- **`brev_types()`** : les six types de contenu (`festival`, `jeu`, `escape`, `bd`, `adherent`, et `vente` pour les points de vente, non public : pas d'archive ni de page propre, affiché par le modèle « Où trouver nos jeux »). Chacun donne son type WordPress `brev_*`, son adresse, ses libellés et ses champs `nom => [libellé, type, aide]`. À partir de cette liste sont générés automatiquement :
   - l'enregistrement des types et des champs (`_brev_<nom>`) ;
   - le formulaire « Informations » sous chaque fiche, et son enregistrement ;
   - les colonnes de la liste dans l'administration ;
   - l'import de démonstration.
 
-  Types de champs disponibles : `text`, `url`, `games`, `gallery`, `play`, `kind`. Un nouveau type demande de compléter l'affichage et l'enregistrement dans `inc/content/post-types.php`.
+  Types de champs disponibles : `text`, `url`, `games`, `gallery`, `play`, `kind`, `salekind` (sorte de point de vente, clés de `brev_sale_kinds()`). Un nouveau type demande de compléter l'affichage et l'enregistrement dans `inc/content/post-types.php`.
 
 - **`brev_nav_games()`** : les jeux jouables dans le navigateur, fournis dans `jeux/`.
 
