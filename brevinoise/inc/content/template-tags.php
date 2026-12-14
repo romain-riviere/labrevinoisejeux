@@ -69,7 +69,10 @@ function brev_play_url( $p ) {
  * @return string
  */
 function brev_where_url() {
-	$id = brev_where_page_id();
+	static $id = 0; // Gardée pour la requête une fois trouvée : le menu et les cartes l'appellent souvent.
+	if ( ! $id ) {
+		$id = brev_where_page_id();
+	}
 	return $id ? get_permalink( $id ) : home_url( '/ou-trouver-nos-jeux/' );
 }
 

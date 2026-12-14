@@ -87,6 +87,25 @@ function brev_maybe_flush() {
 	}
 }
 
+/**
+ * L'élément de menu est-il l'onglet Boutique ? (classe « shop », adresse de la boutique en ligne ou de la page « Où trouver nos jeux »)
+ *
+ * @param WP_Post $item Élément de menu.
+ * @return bool
+ */
+function brev_is_shop_item( $item ) {
+	if ( in_array( 'shop', (array) $item->classes, true ) ) {
+		return true;
+	}
+	$url = untrailingslashit( set_url_scheme( (string) $item->url ) );
+	foreach ( array( brev_mod( 'shop_url' ), brev_where_url() ) as $u ) {
+		if ( $u && untrailingslashit( set_url_scheme( (string) $u ) ) === $url ) {
+			return true;
+		}
+	}
+	return false;
+}
+
 add_filter( 'nav_menu_css_class', 'brev_menu_classes', 10, 2 );
 /**
  * Met en valeur le lien Boutique et l'onglet de la page en cours.
@@ -96,12 +115,13 @@ add_filter( 'nav_menu_css_class', 'brev_menu_classes', 10, 2 );
  * @return array
  */
 function brev_menu_classes( $classes, $item ) {
-	$shop = untrailingslashit( (string) brev_mod( 'shop_url' ) );
-	if ( $shop && untrailingslashit( (string) $item->url ) === $shop ) {
+	$here = untrailingslashit( set_url_scheme( home_url( add_query_arg( array() ) ) ) );
+	if ( brev_is_shop_item( $item ) ) {
 		$classes[] = 'shop';
-	}
-	if ( 'custom' === $item->type ) {
-		$here = untrailingslashit( set_url_scheme( home_url( add_query_arg( array() ) ) ) );
+		if ( untrailingslashit( set_url_scheme( brev_where_url() ) ) === $here ) {
+			$classes[] = 'current-menu-item';
+		}
+	} elseif ( 'custom' === $item->type ) {
 		if ( untrailingslashit( set_url_scheme( $item->url ) ) === $here ) {
 			$classes[] = 'current-menu-item';
 		}
@@ -111,16 +131,16 @@ function brev_menu_classes( $classes, $item ) {
 
 add_filter( 'nav_menu_link_attributes', 'brev_menu_link_attrs', 10, 2 );
 /**
- * Le lien Boutique s'ouvre dans un nouvel onglet.
+ * Le lien Boutique du menu mène à la page « Où trouver nos jeux », dans le même onglet.
  *
  * @param array   $atts Attributs.
  * @param WP_Post $item Élément.
  * @return array
  */
 function brev_menu_link_attrs( $atts, $item ) {
-	if ( in_array( 'shop', (array) $item->classes, true ) || untrailingslashit( (string) $item->url ) === untrailingslashit( (string) brev_mod( 'shop_url' ) ) ) {
-		$atts['target'] = '_blank';
-		$atts['rel']    = 'noopener';
+	if ( brev_is_shop_item( $item ) ) {
+		$atts['href'] = brev_where_url();
+		unset( $atts['target'], $atts['rel'] );
 	}
 	return $atts;
 }
@@ -141,10 +161,9 @@ function brev_fallback_menu() {
 			$cls[] = 'current-menu-item';
 		}
 		printf(
-			'<li class="%s"><a href="%s"%s>%s</a></li>',
+			'<li class="%s"><a href="%s">%s</a></li>',
 			esc_attr( implode( ' ', $cls ) ),
 			esc_url( $it['url'] ),
-			! empty( $it['shop'] ) ? ' target="_blank" rel="noopener"' : '',
 			esc_html( $it['label'] )
 		);
 	}
@@ -165,7 +184,7 @@ function brev_default_menu_items() {
 			$items[] = array( 'label' => brev_mod( 'title_' . $k ), 'url' => $link );
 		}
 	}
-	$items[] = array( 'label' => 'Boutique', 'url' => brev_mod( 'shop_url' ), 'shop' => true );
+	$items[] = array( 'label' => 'Boutique', 'url' => brev_where_url(), 'shop' => true );
 	$contact = brev_contact_page_id();
 	if ( $contact ) {
 		$items[] = array( 'label' => 'Contact', 'url' => get_permalink( $contact ) );
