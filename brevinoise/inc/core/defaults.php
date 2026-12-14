@@ -118,7 +118,7 @@ function brev_types() {
 			'img'    => 'Visuel de la boîte',
 			'fields' => array(
 				'tags'     => array( 'Étiquettes', 'text', 'Séparées par des virgules : 2–5 joueurs, 8 ans +, 30 min' ),
-				'link'     => array( 'Lien vers la boutique (plus utilisé)', 'url', 'Plus utilisé : le bouton « Voir dans la boutique » mène à la page « Où trouver nos jeux ».' ),
+				'link'     => array( 'Lien vers la boutique', 'url', 'Adresse du produit dans la boutique en ligne : le bouton « Voir dans la boutique » y mène directement (nouvel onglet). Vide = page « Où trouver nos jeux ».' ),
 				'video'    => array( 'Lien vidéo', 'url', 'Lien YouTube, Vimeo ou fichier .mp4 : la vidéo s’affiche dans l’onglet « Vidéo » de la page de présentation. Vide = pas d’onglet.' ),
 				'gallery'  => array( 'Galerie d’images', 'gallery', 'Photos en plus de l’image principale : elles forment le carrousel de la page de présentation. Vide = pas de carrousel.' ),
 				'play'     => array( 'Jeu en ligne associé', 'play', 'Ajoute le bouton « Tester le jeu » sur la fiche.' ),
@@ -135,7 +135,7 @@ function brev_types() {
 			'fields' => array(
 				'kind'     => array( 'Catégorie', 'kind', '' ),
 				'tags'     => array( 'Étiquettes', 'text', 'Séparées par des virgules' ),
-				'link'     => array( 'Lien vers la boutique (plus utilisé)', 'url', 'Plus utilisé : le bouton « Voir dans la boutique » mène à la page « Où trouver nos jeux ».' ),
+				'link'     => array( 'Lien vers la boutique', 'url', 'Adresse du produit dans la boutique en ligne : le bouton « Voir dans la boutique » y mène directement (nouvel onglet). Vide = page « Où trouver nos jeux ».' ),
 				'video'    => array( 'Lien vidéo', 'url', 'Lien YouTube, Vimeo ou fichier .mp4 : la vidéo s’affiche dans l’onglet « Vidéo » de la page de présentation. Vide = pas d’onglet.' ),
 				'gallery'  => array( 'Galerie d’images', 'gallery', 'Photos en plus de l’image principale : elles forment le carrousel de la page de présentation. Vide = pas de carrousel.' ),
 				'play'     => array( 'Jeu en ligne associé', 'play', 'Ajoute le bouton « Tester le jeu ».' ),
@@ -151,7 +151,7 @@ function brev_types() {
 			'img'    => 'Couverture',
 			'fields' => array(
 				'tags' => array( 'Étiquettes', 'text', 'Auteurs, nombre de pages, date…' ),
-				'link' => array( 'Lien vers la boutique (plus utilisé)', 'url', 'Plus utilisé : le bouton « Voir dans la boutique » mène à la page « Où trouver nos jeux ».' ),
+				'link' => array( 'Lien vers la boutique', 'url', 'Adresse du produit dans la boutique en ligne : le bouton « Voir dans la boutique » y mène directement (nouvel onglet). Vide = page « Où trouver nos jeux ».' ),
 				'video'    => array( 'Lien vidéo', 'url', 'Lien YouTube, Vimeo ou fichier .mp4 : la vidéo s’affiche dans l’onglet « Vidéo » de la page de présentation. Vide = pas d’onglet.' ),
 				'gallery'  => array( 'Galerie d’images', 'gallery', 'Photos en plus de l’image principale : elles forment le carrousel de la page de présentation. Vide = pas de carrousel.' ),
 			),
