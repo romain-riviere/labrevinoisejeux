@@ -61,7 +61,7 @@ function brev_customize( $c ) {
 	/* Boutique & boutons */
 	$c->add_section( 'brev_links', array( 'title' => 'Boutique & boutons', 'panel' => 'brev', 'description' => 'Les liens de chaque jeu, BD, accessoire et affiche se règlent dans leur fiche. Les onglets du menu se règlent dans Apparence › Menus.' ) );
 	$add( 'brev_links', 'shop_url', 'Adresse de la boutique en ligne (SumUp)', 'url', "L'onglet du menu qui pointe vers cette adresse est mis en valeur. Elle sert aussi au bouton de la page « Où trouver nos jeux »." );
-	$add( 'brev_links', 'item_btn', 'Bouton sur les jeux, BD et accessoires', 'text', 'Ce bouton mène à la page « Où trouver nos jeux ».' );
+	$add( 'brev_links', 'item_btn', 'Bouton sur les jeux, BD et accessoires', 'text', 'Ce bouton mène au champ « Lien vers la boutique » de la fiche s’il est rempli (nouvel onglet), sinon à la page « Où trouver nos jeux ».' );
 	$add( 'brev_links', 'where_intro', 'Page « Où trouver nos jeux » : introduction', 'textarea' );
 	$add( 'brev_links', 'where_shop_title', 'Page « Où trouver nos jeux » : titre du bloc boutique en ligne' );
 	$add( 'brev_links', 'where_shop_text', 'Page « Où trouver nos jeux » : texte du bloc boutique en ligne', 'textarea' );
