@@ -74,6 +74,27 @@ function brev_where_url() {
 }
 
 /**
+ * Cible du bouton « Voir dans la boutique » d'une fiche : son lien boutique s'il est rempli, sinon la page « Où trouver nos jeux ».
+ *
+ * @param WP_Post $p Fiche.
+ * @return string
+ */
+function brev_shop_url( $p ) {
+	$u = trim( (string) get_post_meta( $p->ID, '_brev_link', true ) );
+	return $u ? $u : brev_where_url();
+}
+
+/**
+ * Attributs du bouton boutique d'une fiche : un lien boutique propre à la fiche s'ouvre dans un nouvel onglet.
+ *
+ * @param WP_Post $p Fiche.
+ * @return string
+ */
+function brev_shop_attrs( $p ) {
+	return trim( (string) get_post_meta( $p->ID, '_brev_link', true ) ) ? ' target="_blank" rel="noopener"' : '';
+}
+
+/**
  * Page « Où trouver nos jeux » : celle qui utilise le modèle, sinon celle dont l'adresse est ou-trouver-nos-jeux.
  *
  * @return int
@@ -213,7 +234,7 @@ function brev_card( $p, $is_new = false ) {
 	}
 	echo '</div>';
 	echo '<div class="cbtns">';
-	echo '<a class="btn sm shop" href="' . esc_url( brev_where_url() ) . '">' . esc_html( brev_mod( 'item_btn' ) ) . ' →</a>';
+	echo '<a class="btn sm shop" href="' . esc_url( brev_shop_url( $p ) ) . '"' . brev_shop_attrs( $p ) . '>' . esc_html( brev_mod( 'item_btn' ) ) . ' →</a>';
 	if ( $play ) {
 		echo '<a class="btn sm play" href="' . esc_url( $play ) . '">▶ ' . esc_html( brev_mod( 'play_btn' ) ) . '</a>';
 	}

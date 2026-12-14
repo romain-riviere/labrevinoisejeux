@@ -39,7 +39,7 @@ brev_pagehead( $title );
 				</div>
 			<?php endif; ?>
 			<div class="cbtns">
-				<a class="btn shop" href="<?php echo esc_url( brev_where_url() ); ?>"><?php echo esc_html( brev_mod( 'item_btn' ) ); ?> →</a>
+				<a class="btn shop" href="<?php echo esc_url( brev_shop_url( $p ) ); ?>"<?php echo brev_shop_attrs( $p ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>><?php echo esc_html( brev_mod( 'item_btn' ) ); ?> →</a>
 				<?php if ( $play ) : ?>
 					<a class="btn play" href="<?php echo esc_url( $play ); ?>">▶ <?php echo esc_html( brev_mod( 'play_btn' ) ); ?></a>
 				<?php endif; ?>
