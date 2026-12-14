@@ -159,7 +159,8 @@ visiter() { # visiter <adresse> [texte attendu…]
 n=0
 for u in $(jq -r '.adresses[]' "$TEST/apres.json"); do visiter "$u"; n=$((n + 1)); done
 visiter "$url/" "Des jeux drôles, rapides et fédérateurs, créés à Saint-Mars-De-Coutais TEST" "--primary:#11336a" "--logo:96px" "© La Brévinoise Jeux TEST"
-visiter "$url/" 'href="https://la-brevinoise-jeux.sumupstore.com/">Boutique'
+# L'onglet Boutique, enregistré vers SumUp (voir wp-donnees.php), doit mener à « Où trouver nos jeux ».
+visiter "$url/" "href=\"$url/ou-trouver-nos-jeux/\">Boutique"
 visiter "$url/jeux/" "Les jeux" "© La Brévinoise Jeux TEST"
 visiter "$(jq -r '.fiches[] | select(.titre == "Surf and Cats") | .adresse' "$TEST/apres.json")" "Étiquette TEST" "TESTvideo01"
 visiter "$(jq -r '.fiches[] | select(.titre == "Damien Marquis (Tipim)") | .adresse' "$TEST/apres.json")" "Découvrir mon travail TEST" "https://exemple.test/damien"
