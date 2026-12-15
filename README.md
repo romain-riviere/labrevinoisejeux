@@ -173,7 +173,7 @@ Ces données sont rattachées au thème **par des noms**. Si un nom change dans 
 | emplacement de menu `primary`                                                                            | menu principal                                            |
 | modèles `template-contact.php`, `template-ou-trouver.php`                                                | pages Contact et « Où trouver nos jeux »                  |
 | adresse `/jouer/gare-au-chacal/`                                                                         | liens « Tester le jeu »                                   |
-| repères `<script src="../../assets/data.js"></script>` et `../../index.html#jeux` dans `game.html`       | injection des réglages du jeu par WordPress               |
+| repères `<script src="../../assets/data.js"></script>`, `../../index.html#jeux` et `<link rel="stylesheet" href="fonts/fonts.css">` dans `game.html` | injection des réglages du jeu par WordPress               |
 
 ### Ce qui est permis
 
@@ -321,8 +321,9 @@ brevinoise/
 ├── assets/
 │   ├── css/               admin.css
 │   ├── js/                theme.js (site), admin-gallery.js, admin-media.js (administration)
+│   ├── fonts/             polices Fredoka et Nunito (fonts.css, .woff2, licences OFL) : rien n'est chargé depuis Google
 │   └── img/               logo et image d'accueil par défaut
-├── jeux/gare-au-chacal/   le jeu en ligne (game.html)
+├── jeux/gare-au-chacal/   le jeu en ligne (game.html ; fonts/ : Baloo 2 et Patrick Hand, Nunito reprise de assets/fonts/)
 └── demo/img/              images du contenu de démonstration
 ```
 
@@ -369,7 +370,7 @@ Presque tout le thème est piloté par trois listes :
 
 1. une règle d'adresse (`inc/features/game.php`) intercepte la page ;
 2. le thème lit `game.html` et remplace `<script src="../../assets/data.js"></script>` par les réglages de l'administration (`window.BREV_GAME_CFG`) ;
-3. il remplace aussi `../../index.html#jeux` par l'adresse de la page des jeux.
+3. il remplace aussi `../../index.html#jeux` par l'adresse de la page des jeux, et `<link rel="stylesheet" href="fonts/fonts.css">` par l'adresse complète des polices du jeu (le chemin relatif ne fonctionne pas depuis `/jouer/…/`).
 
 Ouvert directement dans un navigateur (hors WordPress), le jeu utilise ses réglages par défaut intégrés et le stockage du navigateur.
 

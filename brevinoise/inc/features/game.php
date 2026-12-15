@@ -90,28 +90,34 @@ function brev_gac_register() {
 function brev_gac_sanitize( $in ) {
 	$d   = brev_gac_defaults();
 	$in  = is_array( $in ) ? $in : array();
+	// Valeur texte envoyée, ou null si absente ou d'un autre type (tableau d'un formulaire trafiqué).
+	$str = function ( $a, $k ) {
+		return is_array( $a ) && isset( $a[ $k ] ) && is_scalar( $a[ $k ] ) ? (string) $a[ $k ] : null;
+	};
 	$out = array(
-		'shop_url' => esc_url_raw( isset( $in['shop_url'] ) ? $in['shop_url'] : '' ),
-		'table'    => isset( $in['table'] ) && in_array( $in['table'], array( 'miel', 'sombre', 'vert', 'nappe' ), true ) ? $in['table'] : 'miel',
-		'speed'    => isset( $in['speed'] ) ? max( 0, min( 2, (int) $in['speed'] ) ) : 1,
+		'shop_url' => esc_url_raw( (string) $str( $in, 'shop_url' ) ),
+		'table'    => in_array( $str( $in, 'table' ), array( 'miel', 'sombre', 'vert', 'nappe' ), true ) ? $str( $in, 'table' ) : 'miel',
+		'speed'    => null !== $str( $in, 'speed' ) ? max( 0, min( 2, (int) $str( $in, 'speed' ) ) ) : 1,
 		'bots'     => array(),
 		'cards'    => array(),
 	);
 	foreach ( array( 'win_msg', 'win_btn', 'lose_msg', 'lose_btn' ) as $k ) {
-		$out[ $k ] = isset( $in[ $k ] ) ? sanitize_text_field( $in[ $k ] ) : $d[ $k ];
+		$out[ $k ] = null !== $str( $in, $k ) ? sanitize_text_field( $str( $in, $k ) ) : $d[ $k ];
 	}
 	foreach ( $d['bots'] as $id => $b ) {
-		$v                  = isset( $in['bots'][ $id ] ) ? (array) $in['bots'][ $id ] : array();
+		$v                  = isset( $in['bots'][ $id ] ) && is_array( $in['bots'][ $id ] ) ? $in['bots'][ $id ] : array();
+		$name               = $str( $v, 'name' );
 		$out['bots'][ $id ] = array(
-			'name' => isset( $v['name'] ) && '' !== trim( $v['name'] ) ? sanitize_text_field( $v['name'] ) : $b['name'],
-			'tag'  => isset( $v['tag'] ) ? sanitize_text_field( $v['tag'] ) : $b['tag'],
-			'desc' => isset( $v['desc'] ) ? sanitize_text_field( $v['desc'] ) : $b['desc'],
-			'av'   => isset( $v['av'] ) ? absint( $v['av'] ) : 0,
+			'name' => null !== $name && '' !== trim( $name ) ? sanitize_text_field( $name ) : $b['name'],
+			'tag'  => null !== $str( $v, 'tag' ) ? sanitize_text_field( $str( $v, 'tag' ) ) : $b['tag'],
+			'desc' => null !== $str( $v, 'desc' ) ? sanitize_text_field( $str( $v, 'desc' ) ) : $b['desc'],
+			'av'   => absint( $str( $v, 'av' ) ),
 		);
 	}
+	$cards = isset( $in['cards'] ) && is_array( $in['cards'] ) ? $in['cards'] : array();
 	foreach ( array_keys( brev_gac_cards() ) as $k ) {
-		if ( ! empty( $in['cards'][ $k ] ) ) {
-			$out['cards'][ $k ] = absint( $in['cards'][ $k ] );
+		if ( absint( $str( $cards, $k ) ) ) {
+			$out['cards'][ $k ] = absint( $str( $cards, $k ) );
 		}
 	}
 	return $out;
@@ -311,6 +317,8 @@ function brev_game_output() {
 		$html
 	);
 	$html = str_replace( '../../index.html#jeux', esc_url( $back ? $back : home_url( '/' ) ), $html );
+	// Polices du jeu : le chemin relatif ne fonctionne pas depuis l'adresse /jouer/…/, on donne l'adresse complète.
+	$html = str_replace( '<link rel="stylesheet" href="fonts/fonts.css">', '<link rel="stylesheet" href="' . esc_url( BREV_URI . '/jeux/gare-au-chacal/fonts/fonts.css?ver=' . rawurlencode( BREV_VERSION ) ) . '">', $html );
 	status_header( 200 );
 	nocache_headers();
 	header( 'Content-Type: text/html; charset=utf-8' );

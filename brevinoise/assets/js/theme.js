@@ -41,7 +41,7 @@
 	var timer = 0, owner = null, canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
 	function content(el) { var tp = $('pop-' + el.dataset.pop); return tp ? tp.innerHTML : ''; }
 	function hide() {
-		clearTimeout(timer); pop.hidden = true; bg.hidden = true; pop.className = 'pop';
+		clearTimeout(timer); pop.hidden = true; bg.hidden = true; pop.className = 'pop'; pop.removeAttribute('aria-modal');
 		if (owner && pop.contains(document.activeElement)) owner.focus();
 		owner = null;
 	}
@@ -59,6 +59,7 @@
 		var html = content(el); if (!html) return;
 		clearTimeout(timer); owner = el; pop.className = 'pop modal'; pop.style.left = pop.style.top = '';
 		pop.innerHTML = '<button class="pclose" aria-label="Fermer">✕</button>' + html;
+		pop.setAttribute('aria-modal', 'true');
 		pop.hidden = false; bg.hidden = false; pop.querySelector('.pclose').focus();
 	}
 	document.addEventListener('mouseover', function (e) {
@@ -77,6 +78,16 @@
 	});
 	document.addEventListener('keydown', function (e) {
 		if (e.key === 'Escape' && !pop.hidden) return hide();
+		/* Grande fenêtre : la touche Tab reste dans la fenêtre tant qu'elle est ouverte. */
+		if (e.key === 'Tab' && pop.classList.contains('modal')) {
+			var f = [].filter.call(pop.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'), function (x) { return !x.disabled && x.offsetParent !== null; });
+			if (!f.length) return;
+			var first = f[0], last = f[f.length - 1];
+			if (!pop.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+			else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+			else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+			return;
+		}
 		var t = e.target.closest && e.target.closest('[data-pop]');
 		if (t && t.tagName !== 'A' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); showModal(t); }
 	});

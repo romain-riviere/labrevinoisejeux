@@ -191,16 +191,21 @@ function brev_check_update( $t ) {
 	if ( ! $url || ! is_object( $t ) ) {
 		return $t;
 	}
-	$r = wp_remote_get( $url, array( 'timeout' => 8 ) );
-	if ( is_wp_error( $r ) || 200 !== wp_remote_retrieve_response_code( $r ) ) {
+	// WordPress enregistre deux fois ces données à chaque vérification : un seul appel au serveur suffit.
+	static $cache = array();
+	if ( ! array_key_exists( $url, $cache ) ) {
+		$r             = wp_remote_get( $url, array( 'timeout' => 8 ) );
+		$cache[ $url ] = ( is_wp_error( $r ) || 200 !== wp_remote_retrieve_response_code( $r ) ) ? null : json_decode( wp_remote_retrieve_body( $r ), true );
+	}
+	$j = $cache[ $url ];
+	if ( ! is_array( $j ) || ! isset( $j['version'], $j['package'] ) || ! is_string( $j['version'] ) || ! is_string( $j['package'] ) ) {
 		return $t;
 	}
-	$j = json_decode( wp_remote_retrieve_body( $r ), true );
-	if ( ! empty( $j['version'] ) && ! empty( $j['package'] ) && version_compare( $j['version'], BREV_VERSION, '>' ) ) {
+	if ( preg_match( '/^\d+\.\d+\.\d+$/', $j['version'] ) && '' !== $j['package'] && version_compare( $j['version'], BREV_VERSION, '>' ) ) {
 		$t->response[ get_template() ] = array(
 			'theme'       => get_template(),
-			'new_version' => sanitize_text_field( $j['version'] ),
-			'url'         => esc_url_raw( $j['url'] ?? $url ),
+			'new_version' => $j['version'],
+			'url'         => esc_url_raw( isset( $j['url'] ) && is_string( $j['url'] ) ? $j['url'] : $url ),
 			'package'     => esc_url_raw( $j['package'] ),
 		);
 	}

@@ -197,6 +197,7 @@ function brev_save_fields( $post_id, $post ) {
 			$v = isset( $_POST['brev_games'] ) ? array_values( array_filter( array_map( 'absint', (array) wp_unslash( $_POST['brev_games'] ) ) ) ) : array();
 		} else {
 			$raw = isset( $_POST[ 'brev_' . $f ] ) ? wp_unslash( $_POST[ 'brev_' . $f ] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			$raw = is_scalar( $raw ) ? (string) $raw : ''; // Un tableau (formulaire trafiqué) ferait planter PHP 8 plus bas.
 			if ( 'url' === $type ) {
 				$v = esc_url_raw( trim( (string) $raw ) );
 			} elseif ( 'play' === $type ) {
