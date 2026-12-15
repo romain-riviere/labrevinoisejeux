@@ -1,5 +1,5 @@
 # Raccourcis pour les scripts du thème (voir README.md).
-.PHONY: aide lint compat test test-74 test-83 verifier build site release patch minor major
+.PHONY: aide lint compat test test-74 test-83 verifier build site patch minor major
 
 aide:
 	@echo "make lint       syntaxe PHP/JS, en-tête, repères du jeu"
@@ -9,7 +9,8 @@ aide:
 	@echo "make site       WordPress local avec le thème actuel, laissé démarré (admin / admin)"
 	@echo "make build      fabrique dist/brevinoise.zip et l'annonce de mise à jour"
 	@echo "make patch|minor|major   change la version du thème"
-	@echo "make release    vérifie tout puis publie sur GitHub Releases"
+	@echo "publier         make patch|minor|major, fusionner dans main, puis git tag vX.Y.Z && git push origin vX.Y.Z"
+	@echo "                (GitHub Actions vérifie tout et publie la release : .github/workflows/release.yml)"
 
 lint:
 	@scripts/lint.sh
@@ -35,6 +36,3 @@ build:
 
 patch minor major:
 	@scripts/version.sh $@
-
-release:
-	@scripts/release.sh

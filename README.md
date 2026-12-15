@@ -28,7 +28,8 @@ brevinoise/          le thème WordPress (c'est ce dossier qui est zippé et ins
 scripts/             vérifications, tests et publication (voir sections 5 et 6)
   lib/               outils utilisés par les scripts
   docker/            WordPress jetable pour les tests
-Makefile             raccourcis : make lint, make test, make release…
+Makefile             raccourcis : make lint, make test, make build…
+.github/workflows/   publication automatique sur GitHub Releases à la création d'un tag (voir section 6)
 dist/                fichiers construits (ignoré par Git)
 .wp-test/            fichiers du dernier test WordPress (ignoré par Git)
 ```
@@ -44,10 +45,9 @@ PHP et WordPress tournent dans **Docker** : il n'y a rien d'autre à installer p
 | Git                                           | historique                                                                    |
 | **Docker Desktop**                            | PHP et WordPress pour les tests                                               |
 | `make`, `jq`, `zip`, `unzip`, `rsync`, `perl` | scripts                                                                       |
-| GitHub CLI (`gh`)                             | publication                                                                   |
 | Node.js                                       | vérification JavaScript (facultatif : Docker prend le relais s'il est absent) |
 
-Docker Desktop doit être **démarré** avant `make lint`, `make test`, `make site` ou `make release`.
+Docker Desktop doit être **démarré** avant `make lint`, `make test` ou `make site`. La publication, elle, se fait sur GitHub (section 6) : ni Docker ni GitHub CLI ne sont nécessaires pour publier.
 
 ### macOS
 
@@ -57,8 +57,7 @@ Docker Desktop doit être **démarré** avant `make lint`, `make test`, `make si
 
    ```sh
    xcode-select --install          # git, make, zip, perl (si absents)
-   brew install gh jq rsync
-   gh auth login
+   brew install jq rsync
    git clone https://github.com/romain-riviere/labrevinoisejeux.git
    cd labrevinoisejeux
    ```
@@ -89,21 +88,7 @@ Tout se fait **dans WSL 2** (un Ubuntu intégré à Windows). Les commandes `mak
    sudo apt install -y git make jq zip unzip rsync perl curl
    ```
 
-4. **Installer GitHub CLI** (publication uniquement), toujours dans Ubuntu :
-
-   ```sh
-   (type -p wget >/dev/null || sudo apt install -y wget) \
-     && sudo mkdir -p -m 755 /etc/apt/keyrings \
-     && wget -qO- https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg >/dev/null \
-     && sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
-     && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list >/dev/null \
-     && sudo apt update && sudo apt install -y gh
-   gh auth login
-   ```
-
-   Méthode officielle, à jour sur <https://github.com/cli/cli/blob/trunk/docs/install_linux.md>.
-
-5. **Configurer Git et cloner le dépôt dans le dossier Linux** (`~`), pas dans `C:\` ni `/mnt/c/…` :
+4. **Configurer Git et cloner le dépôt dans le dossier Linux** (`~`), pas dans `C:\` ni `/mnt/c/…` :
 
    ```sh
    git config --global user.name "Prénom Nom"
@@ -246,23 +231,37 @@ Les versions sont publiées sur **GitHub Releases**. Le site en production les d
 
 ### Étapes
 
-```sh
-git pull
-make minor                     # ou patch / major
-git commit -am "Version 1.2.0"
-make release
-```
+La publication est faite par GitHub Actions (`.github/workflows/release.yml`) dès qu'un tag `vX.Y.Z` arrive sur GitHub. Rien à installer ni à lancer en local pour publier.
 
-`make release` :
+1. Changer la version et la faire fusionner dans `main` (directement ou par une pull request) :
 
-1. vérifie que Git est propre, à jour avec GitHub, sur `main`, et que la version a augmenté ;
-2. lance `lint`, `compat` et le test de mise à jour sur les deux versions de PHP ;
-3. construit `dist/brevinoise-X.Y.Z.zip`, `dist/brevinoise.zip` et `dist/brevinoise-update.json` (fichiers commités uniquement) ;
-4. affiche un résumé et **demande confirmation** ;
-5. ajoute la version en tête du tableau « Historique » de ce README (à partir des messages de commit du thème) et commite `Historique : vX.Y.Z` ;
-6. crée le tag `vX.Y.Z`, pousse sur GitHub et publie la release avec les trois fichiers.
+   ```sh
+   git pull
+   make minor                     # ou patch / major
+   git commit -am "Version 1.6.0 : …"
+   git push
+   ```
 
-Si une étape échoue, rien n'est envoyé.
+2. Créer le tag sur `main` et l'envoyer :
+
+   ```sh
+   git checkout main && git pull
+   git tag v1.6.0
+   git push origin v1.6.0
+   ```
+
+   Le tag peut aussi se créer sur github.com (**Releases › Draft a new release**, nouveau tag `v1.6.0` sur `main`, **Publish release**) : le workflow y joint les fichiers.
+
+Le workflow « Publication » (onglet **Actions** du dépôt) :
+
+1. vérifie que le tag correspond à la version de `style.css`, qu'il est sur `main` et que la version est supérieure à la précédente ;
+2. lance `lint`, `compat` et le test de mise à jour depuis la version précédente, sur PHP 7.4 et 8.3 ;
+3. construit `brevinoise-X.Y.Z.zip`, `brevinoise.zip` et `brevinoise-update.json` (fichiers commités uniquement) ;
+4. publie la release GitHub avec ces trois fichiers, notes de version tirées des messages de commit du thème, et la marque comme dernière version.
+
+Si une étape échoue, rien n'est publié : le site en production ne voit rien. En cas d'échec du test de mise à jour, les différences sont jointes au workflow (artefact `wp-test-php…`). Corriger, changer de nouveau la version (`make patch`), puis créer le nouveau tag. Un tag dont la publication a échoué peut être supprimé : `git push --delete origin v1.6.0 && git tag -d v1.6.0`.
+
+Avant de taguer, `make verifier` lance les mêmes contrôles en local (avec Docker), pour ne pas découvrir un problème dans le workflow.
 
 ### Côté site
 
@@ -386,7 +385,7 @@ Ouvert directement dans un navigateur (hors WordPress), le jeu utilise ses régl
 }
 ```
 
-Si `version` est supérieure à la version installée, WordPress propose la mise à jour et télécharge `package`. Ce fichier est produit par `make build` et publié par `make release`.
+Si `version` est supérieure à la version installée, WordPress propose la mise à jour et télécharge `package`. Ce fichier est produit par `scripts/build.sh` et joint à chaque release par le workflow de publication.
 
 ### Gabarits et ressources
 
@@ -404,7 +403,7 @@ Si `version` est supérieure à la version installée, WordPress propose la mise
 
 ## 9. Historique
 
-Les versions sont listées de la plus récente à la plus ancienne. `make release` ajoute automatiquement la nouvelle version en tête (voir `scripts/historique.sh`). Les premières versions ont été livrées sous forme de zips ; elles sont reprises comme commits, à la date de chaque zip.
+Depuis `v1.3.0`, le détail de chaque version est sur la page [Releases](https://github.com/romain-riviere/labrevinoisejeux/releases), avec des notes tirées des messages de commit. Le tableau ci-dessous couvre les versions jusqu'à `v1.3.0`, de la plus récente à la plus ancienne. Les premières versions ont été livrées sous forme de zips ; elles sont reprises comme commits, à la date de chaque zip.
 
 | Tag      | Changement                                                                                                                                                                                                                                      |
 | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
