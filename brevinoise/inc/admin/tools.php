@@ -354,7 +354,7 @@ function brev_import_demo() {
 			foreach ( array( 'festival', 'jeu', 'escape', 'bd', 'adherent' ) as $k ) {
 				$items[] = array( 'menu-item-title' => brev_mod( 'title_' . $k ), 'menu-item-type' => 'post_type_archive', 'menu-item-object' => brev_types()[ $k ]['pt'] );
 			}
-			$items[] = array( 'menu-item-title' => 'Boutique', 'menu-item-type' => 'custom', 'menu-item-url' => brev_mod( 'shop_url' ), 'menu-item-classes' => 'shop', 'menu-item-target' => '_blank' );
+			$items[] = array( 'menu-item-title' => 'Boutique', 'menu-item-type' => 'custom', 'menu-item-url' => brev_where_url(), 'menu-item-classes' => 'shop' );
 			if ( brev_contact_page_id() ) {
 				$items[] = array( 'menu-item-title' => 'Contact', 'menu-item-type' => 'post_type', 'menu-item-object' => 'page', 'menu-item-object-id' => brev_contact_page_id() );
 			}

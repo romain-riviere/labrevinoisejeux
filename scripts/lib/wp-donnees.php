@@ -9,8 +9,8 @@
 
 brev_import_demo();
 
-/* En production, l'onglet « Boutique » du menu pointe directement vers la boutique SumUp.
-   (L'import de démo des anciennes versions y mettait la page « Où trouver nos jeux ».) */
+/* En production, l'onglet « Boutique » du menu est enregistré vers la boutique SumUp.
+   Depuis 1.5.1, le thème le fait mener à la page « Où trouver nos jeux » (vérifié dans test-wp.sh). */
 foreach ( wp_get_nav_menu_items( get_nav_menu_locations()['primary'] ) as $it ) {
 	if ( 'Boutique' === $it->title ) {
 		update_post_meta( $it->ID, '_menu_item_url', 'https://la-brevinoise-jeux.sumupstore.com/' );
