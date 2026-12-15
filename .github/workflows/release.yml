@@ -1,0 +1,135 @@
+# Publication d'une version du thème sur GitHub Releases, déclenchée par un tag vX.Y.Z.
+#
+# Pour publier : changer la version (make patch|minor|major), fusionner dans main,
+# puis créer le tag sur main :
+#   git tag v1.5.3 && git push origin v1.5.3
+#
+# Étapes : vérifications (tag = version de style.css, tag sur main, version supérieure à la précédente)
+#          → lint → compatibilité → répétition de la mise à jour (PHP 7.4 et 8.3)
+#          → construction → release avec brevinoise-X.Y.Z.zip, brevinoise.zip et brevinoise-update.json.
+# Si une étape échoue, rien n'est publié : le site en production ne voit rien.
+
+name: Publication
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publication
+  cancel-in-progress: false
+
+jobs:
+  verifier:
+    name: Vérifications
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.versions.outputs.version }}
+      precedent: ${{ steps.versions.outputs.precedent }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Tag, version et branche
+        id: versions
+        run: |
+          . scripts/lib/commun.sh
+          tag="${GITHUB_REF_NAME}"
+          v="$(version_theme)"
+          [ "$tag" = "v$v" ] || stop "Le tag $tag ne correspond pas à la version de style.css ($v) : make patch|minor|major, commiter, puis taguer."
+          git fetch -q origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || stop "Le tag $tag n'est pas sur main : fusionner d'abord, puis taguer un commit de main."
+          precedent="$(git tag --list 'v[0-9]*' | grep -vx "$tag" | sort -V | tail -1)"
+          if [ -n "$precedent" ]; then
+            version_sup "$v" "${precedent#v}" || stop "$v n'est pas supérieure à la dernière version publiée (${precedent#v})."
+          fi
+          ok "Version $v, précédente : ${precedent:-aucune}"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "precedent=$precedent" >> "$GITHUB_OUTPUT"
+
+      - name: Lint
+        run: scripts/lint.sh
+
+      - name: Compatibilité avec la version en production
+        if: steps.versions.outputs.precedent != ''
+        run: scripts/compat.sh "${{ steps.versions.outputs.precedent }}"
+
+  tester:
+    name: Mise à jour dans WordPress (PHP ${{ matrix.php }})
+    needs: verifier
+    if: needs.verifier.outputs.precedent != ''
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        php: ['7.4', '8.3']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Répétition de la mise à jour
+        run: scripts/test-wp.sh --php "${{ matrix.php }}" --depuis "${{ needs.verifier.outputs.precedent }}"
+
+      - name: Différences et journal en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wp-test-php${{ matrix.php }}
+          path: .wp-test/
+          if-no-files-found: ignore
+          include-hidden-files: true
+
+  publier:
+    name: Publication
+    needs: [verifier, tester]
+    if: ${{ !cancelled() && needs.verifier.result == 'success' && (needs.tester.result == 'success' || needs.tester.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DEPOT_GITHUB: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Construction
+        run: scripts/build.sh
+
+      - name: Notes de version
+        run: |
+          v="${{ needs.verifier.outputs.version }}"
+          precedent="${{ needs.verifier.outputs.precedent }}"
+          {
+            echo "Thème WordPress La Brévinoise $v."
+            echo
+            echo "## Changements"
+            git log --no-merges --format='- %s' ${precedent:+"$precedent..$GITHUB_SHA"} -- brevinoise
+            echo
+            echo "## Installer"
+            echo "- **Automatique** : Tableau de bord › Mises à jour (si l'adresse de mise à jour est réglée dans Apparence › La Brévinoise : outils)."
+            echo "- **À la main** : télécharger \`brevinoise.zip\`, puis Apparence › Thèmes › Ajouter › Téléverser › « Remplacer l'actuel par la version téléversée »."
+            echo
+            echo "Les articles, images, menus et réglages du site sont conservés."
+          } > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+
+      - name: Release GitHub
+        run: |
+          v="${{ needs.verifier.outputs.version }}"
+          tag="$GITHUB_REF_NAME"
+          fichiers="dist/brevinoise-$v.zip dist/brevinoise.zip dist/brevinoise-update.json"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            # Release déjà créée à la main sur GitHub : on y joint les fichiers.
+            gh release upload "$tag" $fichiers --clobber
+            gh release edit "$tag" --draft=false --latest
+          else
+            gh release create "$tag" --title "La Brévinoise $v" --notes-file "$RUNNER_TEMP/notes.md" --latest $fichiers
+          fi
+          echo "Version $v publiée : https://github.com/$DEPOT_GITHUB/releases/tag/$tag" >> "$GITHUB_STEP_SUMMARY"

@@ -34,7 +34,6 @@ The scripts must run both on macOS (bash 3.2 and BSD tools) and on Windows throu
 | `make site` | Same as the test on PHP 8.3, but leaves WordPress running at http://localhost:8083 (admin / admin) |
 | `make patch`, `make minor`, `make major` | `scripts/version.sh`: bumps `style.css` and the `brevinoise/README.md` title |
 | `make build` | `dist/brevinoise.zip`, `dist/brevinoise-X.Y.Z.zip` and `dist/brevinoise-update.json`, built with `git archive` from **committed** files (`--local` builds the working tree instead) |
-| `make release` | Runs all of the above, asks for confirmation, then tags, pushes and runs `gh release create`. It refuses to run if the GitHub repo is not public |
 
 Useful flags:
 - `scripts/test-wp.sh --depuis v1.1.0` starts the rehearsal from another version.
@@ -77,20 +76,25 @@ The theme folder and slug must stay `brevinoise`, because theme mods are stored 
 
 ## Bump the version on every release
 
-Use `make patch`, `make minor` or `make major`. Historically the version was sometimes not bumped, and `make release` now refuses that. `BREV_VERSION` is read from the `Version:` header in `style.css`. Three things depend on it:
+Use `make patch`, `make minor` or `make major`. Historically the version was sometimes not bumped; the release workflow now refuses a tag that does not match `style.css` or is not higher than the previous tag. `BREV_VERSION` is read from the `Version:` header in `style.css`. Three things depend on it:
 - It is the cache-busting `ver` for every enqueued CSS and JS file.
 - `brev_maybe_flush()` (`inc/core/setup.php`) flushes rewrite rules when the version changes. New CPT slugs or `/jouer/` routes only take effect after a bump.
 - `brev_check_update()` (`inc/admin/tools.php`) offers an auto-update when a remote JSON at `brev_update_url` has a higher `version` and a `package` URL.
 
 ## Publishing
 
-Releases go to GitHub Releases on `romain-riviere/labrevinoisejeux`; override with the `DEPOT_GITHUB` environment variable.
+Releases go to GitHub Releases on `romain-riviere/labrevinoisejeux`, built by GitHub Actions (`.github/workflows/release.yml`) when a `vX.Y.Z` tag is pushed. There is no local release script any more.
+
+- Flow: `make patch|minor|major`, merge into `main`, then `git tag vX.Y.Z && git push origin vX.Y.Z` (or create the tag from a release drafted on github.com).
+- The workflow checks that the tag equals `v` + the `style.css` version, that the tagged commit is on `main`, and that the version is higher than the previous tag. It runs `scripts/lint.sh`, `scripts/compat.sh <previous tag>` and `scripts/test-wp.sh --php 7.4|8.3 --depuis <previous tag>` (it passes the previous tag explicitly, because `dernier_tag` would return the new tag itself), then `scripts/build.sh`, then `gh release create … --latest` with the three files. If a release for the tag already exists, it uploads the files to it with `--clobber`.
+- Release notes are `git log --no-merges` of `brevinoise/` since the previous tag, so commit messages touching the theme should read well in French.
+- `DEPOT_GITHUB` (default `romain-riviere/labrevinoisejeux`) is set to the workflow's repository.
 
 - The production site's `brev_update_url` points to `…/releases/latest/download/brevinoise-update.json`. Every release must therefore attach `brevinoise-update.json` alongside `brevinoise-X.Y.Z.zip`.
 - WordPress downloads those files anonymously, so the repo must be public.
 - The manual fallback is to upload `dist/brevinoise.zip` and choose « Remplacer l'actuel ».
 
-Pushing, tagging and publishing are outward-facing actions, so confirm with the user before running `make release`.
+Pushing a `vX.Y.Z` tag publishes to production, so confirm with the user before creating or pushing one. Run `make verifier` locally first when Docker is available.
 
 ## Theme architecture (`brevinoise/`)
 
