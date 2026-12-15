@@ -65,7 +65,7 @@ fi
 section_ok "JavaScript valide"
 
 section "Jeu Gare au Chacal : repères remplacés par WordPress"
-for repere in '<script src="../../assets/data.js"></script>' '../../index.html#jeux'; do
+for repere in '<script src="../../assets/data.js"></script>' '../../index.html#jeux' '<link rel="stylesheet" href="fonts/fonts.css">'; do
 	grep -qF "$repere" "$jeu" || echec "$jeu : repère « $repere » introuvable (inc/features/game.php ne pourra plus injecter les réglages)"
 	grep -qF "$repere" brevinoise/inc/features/game.php || echec "inc/features/game.php ne remplace plus « $repere »"
 done

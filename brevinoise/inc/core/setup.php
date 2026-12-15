@@ -28,7 +28,8 @@ add_action( 'wp_enqueue_scripts', 'brev_assets' );
  * Polices, styles et scripts du site public.
  */
 function brev_assets() {
-	wp_enqueue_style( 'brev-fonts', 'https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap', array(), null );
+	// Polices servies par le thème, pas par Google Fonts (aucune adresse IP de visiteur transmise à Google).
+	wp_enqueue_style( 'brev-fonts', BREV_URI . '/assets/fonts/fonts.css', array(), BREV_VERSION );
 	wp_enqueue_style( 'brev-style', get_stylesheet_uri(), array(), BREV_VERSION );
 	wp_add_inline_style( 'brev-style', brev_inline_css() );
 	wp_enqueue_script( 'brev-theme', BREV_URI . '/assets/js/theme.js', array(), BREV_VERSION, true );

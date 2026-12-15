@@ -393,7 +393,14 @@ function brev_video_html( $url, $title = '' ) {
 	if ( preg_match( '~\.(mp4|webm|ogv|m4v)(\?.*)?$~i', $url ) ) {
 		return '<div class="vframe"><video controls preload="none" src="' . esc_url( $url ) . '"></video></div>';
 	}
-	$html = wp_oembed_get( $url, array( 'width' => 1000 ) );
+	// Autres sites : WordPress interroge le site de la vidéo. Le résultat est gardé en cache
+	// (une semaine, ou 6 heures en cas d'échec) pour ne pas le refaire à chaque visite.
+	$key  = 'brev_oembed_' . md5( $url );
+	$html = get_transient( $key );
+	if ( false === $html ) {
+		$html = (string) wp_oembed_get( $url, array( 'width' => 1000 ) );
+		set_transient( $key, $html, $html ? WEEK_IN_SECONDS : 6 * HOUR_IN_SECONDS );
+	}
 	return $html ? '<div class="vframe">' . $html . '</div>' : '';
 }
 

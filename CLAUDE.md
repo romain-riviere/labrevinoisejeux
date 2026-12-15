@@ -102,15 +102,15 @@ Pushing, tagging and publishing are outward-facing actions, so confirm with the 
 - `inc/features/`: `contact.php`, `game.php`.
 - `inc/admin/`: `customizer.php`, `tools.php`.
 
-`assets/` is split into `css/` (`admin.css`), `js/` (`theme.js`, `admin-gallery.js`, `admin-media.js`) and `img/`.
+`assets/` is split into `css/` (`admin.css`), `js/` (`theme.js`, `admin-gallery.js`, `admin-media.js`), `fonts/` and `img/`. Fonts are self-hosted (`assets/fonts/fonts.css`, OFL licences alongside); never load them from Google Fonts again, it sends visitors' IP addresses to Google (GDPR).
 
-WordPress template files (`front-page.php`, `archive.php`, `single-fiche.php`, `template-contact.php`, `header.php`, `footer.php`, `index.php`) stay at the theme root. WordPress looks for them there, and the page template name `template-contact.php` is stored in the database. Do not move them.
+WordPress template files (`front-page.php`, `archive.php`, `single-fiche.php`, `template-contact.php`, `template-ou-trouver.php`, `header.php`, `footer.php`, `index.php`) stay at the theme root. WordPress looks for them there, and the page template names `template-contact.php` and `template-ou-trouver.php` are stored in the database. Do not move them.
 
 When adding a PHP file under `inc/`, put it in the matching subfolder, add a `require` in `functions.php`, and keep `scripts/lib/contrat.php` able to load it (it globs `inc/*.php` and `inc/*/*.php`, so the old flat layout of past tags still works).
 
 - **`inc/core/defaults.php` is the central registry.**
   - `brev_defaults()`: every Customizer setting and its default value. Read settings with `brev_mod( 'key' )`, which wraps `get_theme_mod( 'brev_' . $key )`. Never call `get_theme_mod` directly.
-  - `brev_types()`: the five content types (`festival`, `jeu`, `escape`, `bd`, `adherent`). Each entry sets its post type `brev_*`, archive slug, admin labels, and a `fields` map `name => [label, fieldType, help]`. Post types, post meta (`_brev_<field>`), the « Informations » meta box, its saving, and the demo import are all generated from this array. To add a field, edit `brev_types()` and, if the field type is new, the render/save branches in `inc/content/post-types.php`. Field types: `text`, `url`, `games`, `gallery`, `play`, `kind`.
+  - `brev_types()`: the six content types (`festival`, `jeu`, `escape`, `bd`, `adherent`, `vente`). `vente` (points of sale) has `'public' => false`: no archive or single page, it is listed by the « Où trouver nos jeux » template. Each entry sets its post type `brev_*`, archive slug, admin labels, and a `fields` map `name => [label, fieldType, help]`. Post types, post meta (`_brev_<field>`), the « Informations » meta box, its saving, and the demo import are all generated from this array. To add a field, edit `brev_types()` and, if the field type is new, the render/save branches in `inc/content/post-types.php`. Field types: `text`, `url`, `games`, `gallery`, `play`, `kind`, `salekind` (keys of `brev_sale_kinds()`).
   - `brev_nav_games()`: the registry of browser-playable games bundled in `jeux/`.
 - **`inc/content/post-types.php`**: registers the CPTs (classic editor forced, `show_in_rest` false), the meta boxes, and saving. `brev_key_of( $post_type )` maps a post type back to its short key.
 - **`inc/admin/customizer.php`**: the « La Brévinoise » Customizer panel. Its keys must exist in `brev_defaults()`.
@@ -122,8 +122,8 @@ When adding a PHP file under `inc/`, put it in the matching subfolder, add a `re
 - **`inc/features/contact.php`**: handles the contact form through `admin-post.php` (`brev_contact`), with a nonce and a honeypot field `site_web`. It sends `wp_mail` to `brev_mod('contact_email')`, or to the admin e-mail if that is empty.
 - **`inc/features/game.php`**: the online game « Gare au Chacal ».
   - Settings live in the `brev_gac` option and are edited on the admin page `brev-gac`.
-  - The rewrite rule `^jouer/<slug>/` sets the query var `brev_game`. On `template_redirect`, the theme reads `jeux/gare-au-chacal/game.html` and replaces `<script src="../../assets/data.js"></script>` with `window.BREV_GAME_CFG = {...}`. It also replaces the back link `../../index.html#jeux`, then echoes the HTML and exits.
-  - **`game.html` is a standalone HTML file.** Keep both placeholder strings exactly as they are, or WordPress injection breaks (`make lint` checks this). Outside WordPress it falls back to built-in defaults and localStorage.
+  - The rewrite rule `^jouer/<slug>/` sets the query var `brev_game`. On `template_redirect`, the theme reads `jeux/gare-au-chacal/game.html` and replaces `<script src="../../assets/data.js"></script>` with `window.BREV_GAME_CFG = {...}`. It also replaces the back link `../../index.html#jeux` and the font stylesheet `<link rel="stylesheet" href="fonts/fonts.css">` (made absolute, because the relative path breaks under `/jouer/…/`; the game's `fonts.css` reuses Nunito from `assets/fonts/`), then echoes the HTML and exits.
+  - **`game.html` is a standalone HTML file.** Keep all three placeholder strings exactly as they are, or WordPress injection breaks (`make lint` checks this). Outside WordPress it falls back to built-in defaults and localStorage.
 - **`inc/admin/tools.php`**: the admin page « La Brévinoise : outils » (`brev-tools`). It provides:
   - Demo-content import from `demo/img/`, tracked by the option `brev_demo_done`.
   - JSON export and import of theme mods and `brev_gac`.
@@ -132,6 +132,7 @@ When adding a PHP file under `inc/`, put it in the matching subfolder, add a `re
   - `front-page.php`: the home page.
   - `archive.php`: all CPT archives. The template branches on the post type key.
   - `single-fiche.php`, `template-contact.php`, `header.php`, `footer.php`, `index.php`.
+  - `template-ou-trouver.php`: the « Où trouver nos jeux » page (online shop, then points of sale grouped by `brev_sale_kinds()`). `brev_where_template()` in `template-tags.php` applies it automatically to the page with slug `ou-trouver-nos-jeux`, and the « Voir dans la boutique » buttons link to it (`brev_where_url()`).
 - **Front-end JS (`assets/js/theme.js`)**: vanilla JS with no dependencies. It handles the burger menu, the search and category filter on archives, and the hover/tap popovers. Popover content comes from `<template id="pop-…">` elements emitted by `brev_pop_template`. It also runs the `[data-carousel]` scroll-snap carousels and the tabs on the fiche page.
 - **Admin JS**: `assets/js/admin-media.js` is the media picker on the game settings page. `assets/js/admin-gallery.js` is the gallery field on fiches.
 
@@ -140,6 +141,6 @@ Content and settings are stored in WordPress (CPT posts, theme mods, options), n
 ## Design notes (from the `style.css` header)
 
 - The colour palette is configurable in the Customizer. It is navy blue from the logo, white, and the meeple yellow.
-- Fonts are Fredoka and Nunito.
+- Fonts are Fredoka and Nunito, self-hosted in `assets/fonts/`.
 - Layout: logo on a white background, a menu bar, full-width bands, and a dark footer.
 - Tone: community-run, family-friendly, cheerful.

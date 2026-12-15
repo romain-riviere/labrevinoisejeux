@@ -1,4 +1,4 @@
-# Thème WordPress « La Brévinoise » — version 1.5.1
+# Thème WordPress « La Brévinoise » — version 1.5.2
 
 Guide pour les personnes qui gèrent le site. Pour modifier le code du thème ou publier une version, voir le [README du dépôt](https://github.com/romain-riviere/labrevinoisejeux#readme).
 
@@ -61,7 +61,7 @@ La page **Apparence › La Brévinoise : outils** permet aussi d'exporter et d'i
 | `style.css` | styles du site (et en-tête du thème) |
 | `functions.php` | chargement des fonctions (dossier `inc/`) |
 | `inc/` | le code, rangé par rôle : `core/` (socle), `content/` (types de contenu, affichage), `features/` (contact, jeu), `admin/` (Personnaliser, outils et mises à jour) |
-| `assets/` | scripts (`js/`), styles de l'administration (`css/`) et images du thème (`img/`) |
+| `assets/` | scripts (`js/`), styles de l'administration (`css/`), polices du site (`fonts/`, aucune connexion à Google) et images du thème (`img/`) |
 | `front-page.php` | page d'accueil |
 | `archive.php` | pages Festivals, Jeux, Escape Box, BD, Adhérents |
 | `single-fiche.php` | page de présentation d'un jeu, d'une BD ou d'une escape box |
