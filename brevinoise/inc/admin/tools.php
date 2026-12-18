@@ -71,7 +71,7 @@ function brev_tools_page() {
 
 		<div class="card brev-tool">
 			<h2>Contenu de démonstration</h2>
-			<p>Crée les jeux, BD, Escape Box, affiches des festivals, adhérents, la page Contact et le menu, avec leurs images. Vos contenus existants ne sont pas supprimés.</p>
+			<p>Crée les jeux, BD, Escape Box, affiches des festivals, adhérents, événements de la newsletter, la page Contact et le menu, avec leurs images. Vos contenus existants ne sont pas supprimés.</p>
 			<?php if ( $done ) : ?><p><b>Déjà importé le <?php echo esc_html( wp_date( 'j F Y à H:i', (int) $done ) ); ?>.</b> Un nouvel import ajoute une deuxième copie.</p><?php endif; ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="brev_import_demo"><?php wp_nonce_field( 'brev_import_demo' ); ?>
@@ -166,6 +166,8 @@ add_action( 'admin_post_brev_import_settings', function () {
 			$v = esc_url_raw( $v );
 		} elseif ( 'logo_size' === $k ) {
 			$v = absint( $v );
+		} elseif ( in_array( $k, array( 'news_days', 'news_max' ), true ) ) {
+			$v = brev_sanitize_count( $v );
 		} elseif ( 'show_name' === $k ) {
 			$v = (bool) $v;
 		} else {
@@ -313,6 +315,20 @@ function brev_import_demo() {
 	);
 	foreach ( $fest as $n => $a ) {
 		brev_demo_post( 'festival', $a, $n );
+	}
+	/* Newsletter : des événements datés à partir d'aujourd'hui, pour qu'ils s'affichent tout de suite. */
+	$day = function ( $n ) {
+		return gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' 12:00:00 UTC' ) + $n * DAY_IN_SECONDS );
+	};
+	$news = array(
+		array( 'title' => 'Après-midi jeux à la médiathèque', 'img' => 'setting.webp', 'start' => $day( 4 ), 'hours' => '14 h – 18 h', 'place' => 'Médiathèque, Saint-Brevin-les-Pins', 'desc' => 'Venez découvrir et tester nos jeux en famille. Exemple : à remplacer depuis le menu Newsletters.' ),
+		array( 'title' => 'Fête du Jeu de Ruffiac (56)', 'img' => 'ruffiac.webp', 'start' => $day( 11 ), 'end' => $day( 12 ), 'hours' => '10 h – 18 h', 'place' => 'Salle polyvalente, Ruffiac', 'desc' => 'Escape box, animations et dédicaces.', 'link' => 'https://www.labrevinoise.fr/fete-du-jeu-de-ruffiac-56/' ),
+		array( 'title' => 'Tournoi Surf and Cats', 'img' => 'surf.webp', 'start' => $day( 25 ), 'hours' => '15 h', 'place' => 'Saint-Mars-de-Coutais', 'desc' => 'Un tournoi ouvert à tous, dès 8 ans.' ),
+		array( 'title' => 'Ambazac terre de jeux (87)', 'img' => 'ambazac.webp', 'start' => $day( 46 ), 'end' => $day( 47 ), 'place' => 'Rue Anna Beillot, Ambazac', 'desc' => 'Présentation et animation de nos jeux.' ),
+		array( 'title' => 'Soirée jeux de l’association', 'start' => $day( 60 ), 'hours' => '20 h 30', 'place' => '17 avenue de la Prinais, Saint-Brevin-les-Pins', 'desc' => 'Soirée jeux mensuelle, ouverte à tous.' ),
+	);
+	foreach ( $news as $n => $a ) {
+		brev_demo_post( 'evenement', $a, $n );
 	}
 	$mem = array(
 		array( 'title' => 'Yvonnick Cheraud', 'role' => "Président de l'association La Brévinoise", 'desc' => "Préside l'association culturelle La Brévinoise à Saint-Brévin-les-Pins.", 'games' => array() ),

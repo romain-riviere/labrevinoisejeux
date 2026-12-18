@@ -418,3 +418,150 @@ function brev_single_fiche_template( $tpl ) {
 	}
 	return $tpl;
 }
+
+/**
+ * Événements de la newsletter encore à venir (ou en cours), du plus proche au plus lointain.
+ *
+ * @return array Liste de array( 'post' => WP_Post, 'start' => 'AAAA-MM-JJ', 'end' => 'AAAA-MM-JJ' ).
+ */
+function brev_events() {
+	$today = current_time( 'Y-m-d' );
+	$posts = get_posts(
+		array(
+			'post_type'   => brev_types()['evenement']['pt'],
+			'numberposts' => 100,
+			'meta_key'    => '_brev_start', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+			'orderby'     => 'meta_value',
+			'order'       => 'ASC',
+			'meta_query'  => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+				'relation' => 'OR',
+				array( 'key' => '_brev_start', 'value' => $today, 'compare' => '>=', 'type' => 'DATE' ),
+				array( 'key' => '_brev_end', 'value' => $today, 'compare' => '>=', 'type' => 'DATE' ),
+			),
+		)
+	);
+	$out = array();
+	foreach ( $posts as $p ) {
+		$start = brev_clean_date( get_post_meta( $p->ID, '_brev_start', true ) );
+		$end   = brev_clean_date( get_post_meta( $p->ID, '_brev_end', true ) );
+		$end   = $end > $start ? $end : $start;
+		if ( $start && $end >= $today ) {
+			$out[] = array( 'post' => $p, 'start' => $start, 'end' => $end );
+		}
+	}
+	usort(
+		$out,
+		function ( $a, $b ) {
+			return strcmp( $a['start'] . $a['end'], $b['start'] . $b['end'] );
+		}
+	);
+	return $out;
+}
+
+/**
+ * Date d'un événement en toutes lettres : « Sam. 17 octobre », « Sam. 17 et dim. 18 octobre », « Du 3 au 9 mai »…
+ * L'année n'est ajoutée que si elle n'est pas l'année en cours (ou si $year le demande).
+ *
+ * @param string $start Premier jour (AAAA-MM-JJ).
+ * @param string $end   Dernier jour (AAAA-MM-JJ), vide = un seul jour.
+ * @param bool   $year  Toujours afficher l'année.
+ * @return string
+ */
+function brev_event_when( $start, $end = '', $year = false ) {
+	$start = brev_clean_date( $start );
+	$end   = brev_clean_date( $end );
+	if ( ! $start ) {
+		return '';
+	}
+	$end    = $end > $start ? $end : $start;
+	$months = array( 1 => 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre' );
+	$wdays  = array( 'Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.' );
+	list( $sy, $sm, $sd ) = array_map( 'intval', explode( '-', $start ) );
+	list( $ey, $em, $ed ) = array_map( 'intval', explode( '-', $end ) );
+	$ts   = gmmktime( 12, 0, 0, $sm, $sd, $sy );
+	$te   = gmmktime( 12, 0, 0, $em, $ed, $ey );
+	$num  = function ( $d ) {
+		return 1 === $d ? '1er' : (string) $d;
+	};
+	$sy_t = $sy !== $ey ? ' ' . $sy : '';
+	$ey_t = ( $year || $sy !== $ey || (int) current_time( 'Y' ) !== $ey ) ? ' ' . $ey : '';
+	if ( $start === $end ) {
+		return $wdays[ (int) gmdate( 'w', $ts ) ] . ' ' . $num( $sd ) . ' ' . $months[ $sm ] . $ey_t;
+	}
+	if ( DAY_IN_SECONDS === $te - $ts ) {
+		$first = $wdays[ (int) gmdate( 'w', $ts ) ] . ' ' . $num( $sd ) . ( $sm !== $em ? ' ' . $months[ $sm ] . $sy_t : '' );
+		return $first . ' et ' . strtolower( $wdays[ (int) gmdate( 'w', $te ) ] ) . ' ' . $num( $ed ) . ' ' . $months[ $em ] . $ey_t;
+	}
+	if ( $sm === $em && $sy === $ey ) {
+		return 'Du ' . $num( $sd ) . ' au ' . $num( $ed ) . ' ' . $months[ $em ] . $ey_t;
+	}
+	return 'Du ' . $num( $sd ) . ' ' . $months[ $sm ] . $sy_t . ' au ' . $num( $ed ) . ' ' . $months[ $em ] . $ey_t;
+}
+
+/**
+ * Carte d'un événement de la newsletter : image (ou pastille de date), titre, date, horaires, lieu.
+ *
+ * @param array $ev Événement, tel que renvoyé par brev_events().
+ */
+function brev_news_card( $ev ) {
+	$p      = $ev['post'];
+	$title  = get_the_title( $p );
+	$img    = brev_img( $p, 'medium' );
+	$link   = trim( (string) get_post_meta( $p->ID, '_brev_link', true ) );
+	$hours  = trim( (string) get_post_meta( $p->ID, '_brev_hours', true ) );
+	$place  = trim( (string) get_post_meta( $p->ID, '_brev_place', true ) );
+	$short  = array( 1 => 'janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.' );
+	$parts  = explode( '-', $ev['start'] );
+	$tag    = $link ? 'a' : 'div';
+	echo '<' . $tag . ' class="news-card"' . ( $link ? ' href="' . esc_url( $link ) . '" target="_blank" rel="noopener"' : '' ) . '>';
+	echo '<span class="news-pic' . ( $img ? '' : ' noimg' ) . '">';
+	if ( $img ) {
+		echo '<img src="' . esc_url( $img ) . '" alt="" loading="lazy">';
+	}
+	echo '<span class="news-day" aria-hidden="true"><b>' . (int) $parts[2] . '</b>' . esc_html( $short[ (int) $parts[1] ] ) . '</span></span>';
+	echo '<div class="news-txt"><h3 class="news-title">' . esc_html( $title ) . '</h3>';
+	echo '<span class="news-when">' . esc_html( brev_event_when( $ev['start'], $ev['end'] ) ) . ( $hours ? ' · <span class="news-hours">' . esc_html( $hours ) . '</span>' : '' ) . '</span>';
+	if ( $place ) {
+		echo '<span class="news-place">' . esc_html( $place ) . '</span>';
+	}
+	if ( $link ) {
+		echo '<span class="news-more">En savoir plus <span aria-hidden="true">→</span><span class="sr-only"> (nouvel onglet)</span></span>';
+	}
+	echo '</div></' . $tag . '>';
+}
+
+/**
+ * Newsletter de l'accueil : les événements à venir, avec les boutons « précédents » et « suivants ».
+ * Au départ, elle montre ceux des prochains jours (réglage « news_days »), au plus « news_max », et au moins un.
+ *
+ * @param array $events Événements, tels que renvoyés par brev_events().
+ */
+function brev_news( $events ) {
+	$days  = absint( brev_mod( 'news_days' ) );
+	$limit = gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' 12:00:00 UTC' ) + $days * DAY_IN_SECONDS );
+	$size  = 0;
+	foreach ( $events as $ev ) {
+		if ( $ev['start'] <= $limit ) {
+			$size++;
+		}
+	}
+	$size  = max( 1, min( max( 1, absint( brev_mod( 'news_max' ) ) ), $size ) );
+	$total = count( $events );
+	echo '<div class="news" data-news data-size="' . (int) $size . '">';
+	echo '<ol class="news-list" aria-label="Prochains événements">';
+	foreach ( $events as $i => $ev ) {
+		$on = $i < $size;
+		echo '<li class="news-item' . ( $on ? '' : ' off' ) . '"' . ( $on ? '' : ' inert aria-hidden="true"' ) . '><div class="news-in">';
+		brev_news_card( $ev );
+		echo '</div></li>';
+	}
+	echo '</ol>';
+	if ( $total > $size ) {
+		echo '<div class="news-nav" hidden>';
+		echo '<button type="button" class="news-btn news-prev" aria-label="Événements précédents" disabled><span aria-hidden="true">‹</span></button>';
+		echo '<span class="news-count" aria-live="polite"></span>';
+		echo '<button type="button" class="news-btn news-next" aria-label="Événements suivants"><span aria-hidden="true">›</span></button>';
+		echo '</div>';
+	}
+	echo '</div>';
+}

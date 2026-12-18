@@ -117,6 +117,42 @@
 		window.addEventListener('resize', update);
 		c.update = update; update();
 	});
+	/* Newsletter de l'accueil : une fenêtre de « size » événements ; ‹ › la décalent d'un événement.
+	   Le premier se replie pendant que le suivant se déplie (transition CSS sur .news-item.off). */
+	document.querySelectorAll('[data-news]').forEach(function (box) {
+		var items = [].slice.call(box.querySelectorAll('.news-item')), size = parseInt(box.dataset.size, 10) || 1;
+		var nav = box.querySelector('.news-nav'), first = 0;
+		if (!nav || items.length <= size) return;
+		var prev = nav.querySelector('.news-prev'), next = nav.querySelector('.news-next'), count = nav.querySelector('.news-count');
+		function show() {
+			items.forEach(function (li, i) {
+				var on = i >= first && i < first + size;
+				li.classList.toggle('off', !on);
+				li.inert = !on;
+				if (on) li.removeAttribute('aria-hidden'); else li.setAttribute('aria-hidden', 'true');
+			});
+			var focused = document.activeElement;
+			prev.disabled = first <= 0;
+			next.disabled = first + size >= items.length;
+			if (focused === prev && prev.disabled) next.focus();
+			else if (focused === next && next.disabled) prev.focus();
+			count.textContent = (size > 1 ? (first + 1) + '–' + (first + size) : (first + 1)) + ' sur ' + items.length;
+		}
+		function go(d) { first = Math.max(0, Math.min(items.length - size, first + d)); show(); }
+		prev.addEventListener('click', function () { go(-1); });
+		next.addEventListener('click', function () { go(1); });
+		/* Écran tactile : glisser vers la gauche = suivant, vers la droite = précédent (le glissé vertical fait défiler la page). */
+		var x0 = null, y0 = null;
+		box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+		box.addEventListener('touchend', function (e) {
+			if (x0 === null) return;
+			var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+			x0 = null;
+			if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+		}, { passive: true });
+		nav.hidden = false;
+		show();
+	});
 	var medias = document.querySelector('.medias');
 	if (medias) {
 		var tabs = [].slice.call(medias.querySelectorAll('[role=tab]'));

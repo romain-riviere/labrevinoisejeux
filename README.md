@@ -149,7 +149,7 @@ Ces données sont rattachées au thème **par des noms**. Si un nom change dans 
 | Nom                                                                                                      | Ce qui y est rattaché                                     |
 | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | dossier `brevinoise` (nom du thème)                                                                      | tous les réglages Personnaliser (`theme_mods_brevinoise`) |
-| types `brev_festival`, `brev_jeu`, `brev_escape`, `brev_bd`, `brev_adherent`, `brev_vente`               | toutes les fiches                                         |
+| types `brev_festival`, `brev_jeu`, `brev_escape`, `brev_bd`, `brev_adherent`, `brev_vente`, `brev_evenement` | toutes les fiches                                         |
 | adresses `festivals`, `jeux`, `escape-box`, `bandes-dessinees`, `adherents`                              | liens, menus, référencement                               |
 | champs `_brev_*` (`tags`, `link`, `video`, `gallery`, `play`, `games`, `date`, `place`, `role`, `kind`…) | contenu des fiches                                        |
 | réglages `brev_*` de `brev_defaults()`                                                                   | textes et couleurs saisis dans Personnaliser              |
@@ -341,13 +341,13 @@ Toutes les fonctions du thème commencent par `brev_`.
 Presque tout le thème est piloté par trois listes :
 
 - **`brev_defaults()`** : chaque réglage de Personnaliser avec sa valeur par défaut. Ils se lisent avec `brev_mod( 'cle' )`, qui appelle `get_theme_mod( 'brev_cle' )`.
-- **`brev_types()`** : les six types de contenu (`festival`, `jeu`, `escape`, `bd`, `adherent`, et `vente` pour les points de vente, non public : pas d'archive ni de page propre, affiché par le modèle « Où trouver nos jeux »). Chacun donne son type WordPress `brev_*`, son adresse, ses libellés et ses champs `nom => [libellé, type, aide]`. À partir de cette liste sont générés automatiquement :
+- **`brev_types()`** : les sept types de contenu (`festival`, `jeu`, `escape`, `bd`, `adherent`, et deux types non publics, sans archive ni page propre : `vente` pour les points de vente, affiché par le modèle « Où trouver nos jeux », et `evenement` pour les événements de la newsletter de l'accueil, menu « Newsletters »). Chacun donne son type WordPress `brev_*`, son adresse, ses libellés et ses champs `nom => [libellé, type, aide]`. À partir de cette liste sont générés automatiquement :
   - l'enregistrement des types et des champs (`_brev_<nom>`) ;
   - le formulaire « Informations » sous chaque fiche, et son enregistrement ;
   - les colonnes de la liste dans l'administration ;
   - l'import de démonstration.
 
-  Types de champs disponibles : `text`, `url`, `games`, `gallery`, `play`, `kind`, `salekind` (sorte de point de vente, clés de `brev_sale_kinds()`). Un nouveau type demande de compléter l'affichage et l'enregistrement dans `inc/content/post-types.php`.
+  Types de champs disponibles : `text`, `url`, `games`, `gallery`, `play`, `kind`, `salekind` (sorte de point de vente, clés de `brev_sale_kinds()`), `date` (champ date du navigateur, enregistré en `AAAA-MM-JJ` par `brev_clean_date()`). Un nouveau type demande de compléter l'affichage et l'enregistrement dans `inc/content/post-types.php`.
 
 - **`brev_nav_games()`** : les jeux jouables dans le navigateur, fournis dans `jeux/`.
 
@@ -391,13 +391,13 @@ Si `version` est supérieure à la version installée, WordPress propose la mise
 
 | Fichier                                        | Rôle                                                                                                                                                               |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `front-page.php`                               | accueil (encadré principal, festivals, jeux, escape box, BD)                                                                                                       |
+| `front-page.php`                               | accueil (encadré principal avec la newsletter, festivals, jeux, escape box, BD)                                                                                                       |
 | `archive.php`                                  | pages de liste des cinq types                                                                                                                                      |
 | `single-fiche.php`                             | page de présentation d'un jeu, d'une BD ou d'une escape box : image, étiquettes, boutons, carrousel, onglet vidéo                                                  |
 | `template-contact.php`                         | modèle de page « Contact »                                                                                                                                         |
 | `template-ou-trouver.php`                      | modèle de page « Où trouver nos jeux » : bloc boutique en ligne (SumUp) puis points de vente groupés par type (distributeurs, physiques, en ligne)                 |
 | `header.php`, `footer.php`, `index.php`        | en-tête, pied de page, gabarit de secours                                                                                                                          |
-| `assets/js/theme.js`                           | JavaScript sans dépendance : menu mobile, recherche et filtres, fenêtres d'infos (contenu dans des `<template id="pop-…">`), carrousels `[data-carousel]`, onglets |
+| `assets/js/theme.js`                           | JavaScript sans dépendance : menu mobile, recherche et filtres, fenêtres d'infos (contenu dans des `<template id="pop-…">`), carrousels `[data-carousel]`, onglets, défilement de la newsletter `[data-news]` |
 | `assets/js/admin-*.js`, `assets/css/admin.css` | sélecteur d'images du jeu, galerie des fiches                                                                                                                      |
 | `demo/img/`                                    | images du contenu de démonstration                                                                                                                                 |
 

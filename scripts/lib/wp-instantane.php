@@ -6,7 +6,8 @@
  * ou une modification de contenus, réglages, menus ou adresses.
  */
 
-$types = array( 'brev_festival', 'brev_jeu', 'brev_escape', 'brev_bd', 'brev_adherent', 'brev_vente' );
+$types = array( 'brev_festival', 'brev_jeu', 'brev_escape', 'brev_bd', 'brev_adherent', 'brev_vente', 'brev_evenement' );
+$prive = array( 'brev_vente', 'brev_evenement' ); // Types sans page publique.
 $snap  = array(
 	'fiches'   => array(),
 	'reglages' => get_option( 'theme_mods_brevinoise', array() ),
@@ -74,11 +75,11 @@ foreach ( get_pages() as $pg ) {
 
 /* Adresses publiques à visiter. */
 $urls = array( home_url( '/' ) );
-foreach ( $types as $pt ) {
+foreach ( array_diff( $types, $prive ) as $pt ) {
 	$urls[] = get_post_type_archive_link( $pt );
 }
 foreach ( $snap['fiches'] as $f ) {
-	if ( 'brev_vente' !== $f['type'] ) { // Les points de vente n'ont pas de page publique.
+	if ( ! in_array( $f['type'], $prive, true ) ) {
 		$urls[] = $f['adresse'];
 	}
 }

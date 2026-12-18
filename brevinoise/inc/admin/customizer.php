@@ -28,6 +28,7 @@ function brev_customize( $c ) {
 			'email'    => 'sanitize_email',
 			'checkbox' => 'brev_sanitize_bool',
 			'range'    => 'absint',
+			'number'   => 'brev_sanitize_count',
 			'color'    => 'sanitize_hex_color',
 			'image'    => 'esc_url_raw',
 		);
@@ -41,6 +42,8 @@ function brev_customize( $c ) {
 			$args['type'] = in_array( $type, array( 'link' ), true ) ? 'text' : $type;
 			if ( 'range' === $type ) {
 				$args['input_attrs'] = array( 'min' => 48, 'max' => 220, 'step' => 2 );
+			} elseif ( 'number' === $type ) {
+				$args['input_attrs'] = array( 'min' => 1, 'max' => 366, 'step' => 1 );
 			}
 			$c->add_control( 'brev_' . $key, $args );
 		}
@@ -72,8 +75,10 @@ function brev_customize( $c ) {
 	/* Accueil */
 	$c->add_section( 'brev_home', array( 'title' => "Page d'accueil", 'panel' => 'brev' ) );
 	$add( 'brev_home', 'hero_title', 'Titre (centré, au-dessus)' );
-	$add( 'brev_home', 'hero_image', 'Image de droite', 'image' );
-	$add( 'brev_home', 'hero_art_label', "Texte au-dessus de l'image", 'text', 'Bandeau blanc sur fond de la couleur principale. Vide = pas de bandeau.' );
+	$add( 'brev_home', 'hero_art_label', 'Titre de la newsletter', 'text', 'Bandeau blanc sur fond de la couleur principale, au-dessus des événements (ou de l’image). Vide = pas de bandeau.' );
+	$add( 'brev_home', 'news_days', 'Newsletter : nombre de jours affichés', 'number', 'Au départ, la newsletter montre les événements des prochains jours (31 = un mois). Les boutons ‹ › font défiler les suivants. Les événements se gèrent dans le menu « Newsletters ».' );
+	$add( 'brev_home', 'news_max', 'Newsletter : nombre maximum d’événements affichés en même temps', 'number' );
+	$add( 'brev_home', 'hero_image', "Image de droite quand aucun événement n'est à venir", 'image' );
 	$add( 'brev_home', 'hero_text1', 'Paragraphe 1', 'textarea' );
 	$add( 'brev_home', 'hero_text2', 'Paragraphe 2', 'textarea' );
 	$add( 'brev_home', 'hero_btn1_label', 'Texte du 1er bouton' );
@@ -126,6 +131,16 @@ function brev_sanitize_link( $v ) {
 		return sanitize_text_field( $v );
 	}
 	return esc_url_raw( $v );
+}
+
+/**
+ * Nombre entier, au moins 1.
+ *
+ * @param mixed $v Valeur.
+ * @return int
+ */
+function brev_sanitize_count( $v ) {
+	return max( 1, absint( $v ) );
 }
 
 /**

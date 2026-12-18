@@ -1,6 +1,6 @@
 <?php
 /**
- * Types de contenu : Festivals, Jeux, Escape Box & accessoires, BD, Adhérents.
+ * Types de contenu : Festivals, Jeux, Escape Box & accessoires, BD, Adhérents, Points de vente, Newsletters (événements).
  *
  * @package Brevinoise
  */
@@ -109,7 +109,10 @@ function brev_meta_boxes() {
 function brev_render_fields( $post, $box ) {
 	$t = brev_types()[ $box['args']['key'] ];
 	wp_nonce_field( 'brev_save_fields', 'brev_fields_nonce' );
-	echo '<p class="description">La description se tape dans le grand champ au-dessus, l’image se choisit à droite (« ' . esc_html( $t['img'] ) . ' »). Le champ « Ordre » (encadré Attributs) règle l’ordre d’affichage : 0 en premier.</p>';
+	$order = 'evenement' === $box['args']['key']
+		? 'Les événements s’affichent sur l’accueil dans l’ordre de leur date, et disparaissent le lendemain de leur dernier jour.'
+		: 'Le champ « Ordre » (encadré Attributs) règle l’ordre d’affichage : 0 en premier.';
+	echo '<p class="description">La description se tape dans le grand champ au-dessus, l’image se choisit à droite (« ' . esc_html( $t['img'] ) . ' »). ' . esc_html( $order ) . '</p>';
 	echo '<table class="form-table brev-fields"><tbody>';
 	foreach ( $t['fields'] as $f => $def ) {
 		list( $label, $type, $help ) = $def;
@@ -158,6 +161,8 @@ function brev_render_fields( $post, $box ) {
 				printf( '<option %s>%s</option>', selected( $val ? $val : 'Escape Box', $o, false ), esc_html( $o ) );
 			}
 			echo '</select>';
+		} elseif ( 'date' === $type ) {
+			printf( '<input type="date" id="%s" name="%s" value="%s">', esc_attr( $id ), esc_attr( $id ), esc_attr( brev_clean_date( $val ) ) );
 		} else {
 			printf(
 				'<input type="%s" class="large-text" id="%s" name="%s" value="%s"%s>',
@@ -208,12 +213,28 @@ function brev_save_fields( $post_id, $post ) {
 				$v = array_key_exists( $raw, brev_sale_kinds() ) ? $raw : 'distributeur';
 			} elseif ( 'kind' === $type ) {
 				$v = 'Accessoire' === $raw ? 'Accessoire' : 'Escape Box';
+			} elseif ( 'date' === $type ) {
+				$v = brev_clean_date( $raw );
 			} else {
 				$v = sanitize_text_field( $raw );
 			}
 		}
 		update_post_meta( $post_id, '_brev_' . $f, $v );
 	}
+}
+
+/**
+ * Date au format AAAA-MM-JJ (celui du champ date du navigateur), ou vide si elle n'est pas valide.
+ *
+ * @param mixed $v Valeur.
+ * @return string
+ */
+function brev_clean_date( $v ) {
+	$v = trim( is_scalar( $v ) ? (string) $v : '' );
+	if ( ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $v, $m ) || ! checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ) {
+		return '';
+	}
+	return $v;
 }
 
 add_action( 'admin_enqueue_scripts', 'brev_admin_assets' );
@@ -244,7 +265,7 @@ add_action(
 						}
 						$new[ $c ] = $l;
 						if ( 'title' === $c ) {
-							$new['brev_info'] = 'adherent' === $k ? 'Fonction' : ( 'festival' === $k ? 'Date' : 'Lien' );
+							$new['brev_info'] = 'adherent' === $k ? 'Fonction' : ( in_array( $k, array( 'festival', 'evenement' ), true ) ? 'Date' : 'Lien' );
 							$new['menu_order'] = 'Ordre';
 						}
 					}
@@ -256,6 +277,9 @@ add_action(
 				function ( $col, $id ) use ( $k ) {
 					if ( 'brev_img' === $col ) {
 						echo get_the_post_thumbnail( $id, array( 56, 56 ) ) ?: '<span class="brev-noimg">—</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+					} elseif ( 'brev_info' === $col && 'evenement' === $k ) {
+						$s = get_post_meta( $id, '_brev_start', true );
+						echo esc_html( $s ? brev_event_when( $s, get_post_meta( $id, '_brev_end', true ), true ) : '— (pas de date : non affiché)' );
 					} elseif ( 'brev_info' === $col ) {
 						$m = 'adherent' === $k ? 'role' : ( 'festival' === $k ? 'date' : 'link' );
 						$v = get_post_meta( $id, '_brev_' . $m, true );

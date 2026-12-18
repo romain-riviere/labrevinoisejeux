@@ -1,4 +1,4 @@
-# Thème WordPress « La Brévinoise » — version 1.5.2
+# Thème WordPress « La Brévinoise » — version 1.6.0
 
 Guide pour les personnes qui gèrent le site. Pour modifier le code du thème ou publier une version, voir le [README du dépôt](https://github.com/romain-riviere/labrevinoisejeux#readme).
 
@@ -7,7 +7,7 @@ Guide pour les personnes qui gèrent le site. Pour modifier le code du thème ou
 1. Dans WordPress : **Apparence › Thèmes › Ajouter › Téléverser un thème**.
 2. Choisir le fichier `brevinoise.zip` (ne pas le décompresser), puis **Installer** et **Activer**.
 3. **Apparence › La Brévinoise : outils › « Importer le contenu de démonstration »**.
-   Cela crée les jeux, BD, Escape Box, affiches de festivals, adhérents, la page Contact et le menu, avec leurs images. On peut ensuite tout modifier ou supprimer.
+   Cela crée les jeux, BD, Escape Box, affiches de festivals, événements de la newsletter, adhérents, la page Contact et le menu, avec leurs images. On peut ensuite tout modifier ou supprimer.
 4. **Réglages › Permaliens** : vérifier que « Titre de la publication » est choisi (adresses du type `/jeux/`, `/festivals/`, `/jouer/gare-au-chacal/`).
 
 ## Où modifier quoi
@@ -17,6 +17,7 @@ Uniquement une fois connecté en administrateur.
 | Je veux modifier… | Où |
 |---|---|
 | Festivals (affiches), Jeux de société, Escape Box & accessoires, Bandes dessinées, Adhérents | Menus du même nom à gauche. Titre, description, image (à droite), liens, jeux associés, « Ordre » (0 = en premier). À ordre égal, les fiches les plus récentes passent en premier. |
+| Événements de la newsletter (accueil) | Menu **« Newsletters »** : un élément par événement, avec son titre, son image (à droite), sa **Date** (et sa date de fin s'il dure plusieurs jours), ses horaires, son lieu et un lien facultatif. Voir « Newsletter de l'accueil » ci-dessous. |
 | Distributeurs et points de vente (physiques ou en ligne) de la page « Où trouver nos jeux » | Menu **« Points de vente »** : un élément par distributeur ou boutique. Choisir son **Type** (distributeur, physique, en ligne), la ville, l'adresse et le site web. Le champ « Ordre » règle l'ordre dans chaque section. |
 | Couleurs, taille du logo, lien de la boutique, textes des boutons, de l'accueil, des pages, du contact et du pied de page | **Apparence › Personnaliser › La Brévinoise** |
 | Logo | **Apparence › Personnaliser › Identité du site** |
@@ -30,6 +31,16 @@ Un clic sur l'image ou le titre d'un jeu, d'une BD, d'une escape box ou d'un acc
 
 - Le carrousel se remplit avec le champ « Galerie d'images » de la fiche.
 - La vidéo vient du champ « Lien vidéo ».
+
+### Newsletter de l'accueil
+
+La colonne de droite de l'accueil présente les prochains événements, un par carte : plus besoin de refaire une image chaque mois.
+
+- Chaque événement se crée dans le menu **« Newsletters »**. Sans **Date**, il n'apparaît pas.
+- Au départ, la newsletter montre les événements des 31 prochains jours, 5 au maximum (au moins le prochain, même s'il est plus loin). Les boutons **‹ ›** font défiler la liste d'un événement à la fois ; sur téléphone, on peut aussi glisser vers la gauche ou la droite.
+- Un événement disparaît tout seul le lendemain de son dernier jour : rien à supprimer.
+- Le titre au-dessus (« Nos prochains rendez-vous »), le nombre de jours et le nombre maximum d'événements se règlent dans **Personnaliser › La Brévinoise › Page d'accueil**.
+- S'il n'y a aucun événement à venir, l'ancienne image de droite s'affiche à la place.
 
 ### Page « Où trouver nos jeux »
 

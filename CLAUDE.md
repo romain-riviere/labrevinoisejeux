@@ -114,7 +114,7 @@ When adding a PHP file under `inc/`, put it in the matching subfolder, add a `re
 
 - **`inc/core/defaults.php` is the central registry.**
   - `brev_defaults()`: every Customizer setting and its default value. Read settings with `brev_mod( 'key' )`, which wraps `get_theme_mod( 'brev_' . $key )`. Never call `get_theme_mod` directly.
-  - `brev_types()`: the six content types (`festival`, `jeu`, `escape`, `bd`, `adherent`, `vente`). `vente` (points of sale) has `'public' => false`: no archive or single page, it is listed by the « Où trouver nos jeux » template. Each entry sets its post type `brev_*`, archive slug, admin labels, and a `fields` map `name => [label, fieldType, help]`. Post types, post meta (`_brev_<field>`), the « Informations » meta box, its saving, and the demo import are all generated from this array. To add a field, edit `brev_types()` and, if the field type is new, the render/save branches in `inc/content/post-types.php`. Field types: `text`, `url`, `games`, `gallery`, `play`, `kind`, `salekind` (keys of `brev_sale_kinds()`).
+  - `brev_types()`: the seven content types (`festival`, `jeu`, `escape`, `bd`, `adherent`, `vente`, `evenement`). `vente` (points of sale) and `evenement` (newsletter events, admin menu « Newsletters ») have `'public' => false`: no archive or single page. `vente` is listed by the « Où trouver nos jeux » template; `evenement` feeds the home-page newsletter. Each entry sets its post type `brev_*`, archive slug, admin labels, and a `fields` map `name => [label, fieldType, help]`. Post types, post meta (`_brev_<field>`), the « Informations » meta box, its saving, and the demo import are all generated from this array. To add a field, edit `brev_types()` and, if the field type is new, the render/save branches in `inc/content/post-types.php`. Field types: `text`, `url`, `games`, `gallery`, `play`, `kind`, `salekind` (keys of `brev_sale_kinds()`), `date` (stored as `YYYY-MM-DD`, validated by `brev_clean_date()`).
   - `brev_nav_games()`: the registry of browser-playable games bundled in `jeux/`.
 - **`inc/content/post-types.php`**: registers the CPTs (classic editor forced, `show_in_rest` false), the meta boxes, and saving. `brev_key_of( $post_type )` maps a post type back to its short key.
 - **`inc/admin/customizer.php`**: the « La Brévinoise » Customizer panel. Its keys must exist in `brev_defaults()`.
@@ -133,7 +133,7 @@ When adding a PHP file under `inc/`, put it in the matching subfolder, add a `re
   - JSON export and import of theme mods and `brev_gac`.
   - The self-hosted update-check URL.
 - **Templates:**
-  - `front-page.php`: the home page.
+  - `front-page.php`: the home page. Its right column is the newsletter: upcoming `evenement` posts (`brev_events()`, `brev_news()` in `template-tags.php`). It first shows the events starting within `news_days` days (at most `news_max`, at least one); the ‹ › buttons (`[data-news]` in `theme.js`) slide the window by one event. With no upcoming event, `hero_image` is shown instead.
   - `archive.php`: all CPT archives. The template branches on the post type key.
   - `single-fiche.php`, `template-contact.php`, `header.php`, `footer.php`, `index.php`.
   - `template-ou-trouver.php`: the « Où trouver nos jeux » page (online shop, then points of sale grouped by `brev_sale_kinds()`). `brev_where_template()` in `template-tags.php` applies it automatically to the page with slug `ou-trouver-nos-jeux`, and the « Voir dans la boutique » buttons link to it (`brev_where_url()`).
