@@ -209,6 +209,7 @@ Le script `scripts/test-wp.sh` démarre un WordPress jetable dans Docker, puis :
 3. photographie toutes les données liées au thème ;
 4. met à jour le thème **par la mise à jour automatique**, exactement comme en production (un petit serveur joue le rôle de GitHub) ;
 5. compare la photographie : la moindre fiche, valeur de champ, réglage, entrée de menu ou adresse modifiée fait échouer le test ;
+   puis saisit ce que la version en production ne connaît pas encore, comme le ferait un administrateur : liens des adhérents, point de vente, et une dizaine d'événements de newsletter (`scripts/lib/wp-evenements.php`, dates calculées à partir du jour du test, images de `brevinoise/demo/img/`, dont un événement passé et un sans date qui ne doivent pas s'afficher) ;
 6. visite toutes les pages publiques (accueil, listes, fiches, jeu, contact) : réponse 200, aucune erreur PHP venant du thème, textes personnalisés toujours affichés.
 
 Le test porte sur le dossier `brevinoise/` tel qu'il est, modifications non commitées comprises.

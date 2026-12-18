@@ -57,7 +57,7 @@ Useful flags:
   2. fills the site with `scripts/lib/wp-donnees.php`, which seeds "TEST" marker values;
   3. snapshots it with `scripts/lib/wp-instantane.php`, including field values as the meta-box form would read them;
   4. upgrades through the theme's own `brev_check_update()`, using a fake release server (`maj` service in `scripts/docker/compose.yml`);
-  5. diffs the snapshots and crawls every public URL;
+  5. diffs the snapshots, then adds data the production version doesn't know yet (member links, a point of sale, and newsletter events from `scripts/lib/wp-evenements.php`: dated relative to today, with the `demo/img/` images, so `make site` always shows a filled newsletter), and crawls every public URL;
   6. greps `debug.log` for errors coming from the theme.
 
   If the version wasn't bumped, it force-installs instead and warns.

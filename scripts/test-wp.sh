@@ -140,6 +140,10 @@ vente="$(wp post create --post_type=brev_vente --post_status=publish --post_titl
 wp post meta update "$vente" _brev_sale distributeur >/dev/null
 wp post meta update "$vente" _brev_link "https://exemple.test/distributeur" >/dev/null
 
+# Événements de la newsletter : ajoutés en 1.6.0, inconnus de la version publiée.
+# Plusieurs événements avec les images de démonstration, pour voir la newsletter avec make site.
+wp eval-file /scripts/wp-evenements.php >/dev/null
+
 etape "Visite des pages publiques"
 echecs=0
 visiter() { # visiter <adresse> [texte attendu…]
@@ -167,6 +171,12 @@ visiter "$(jq -r '.fiches[] | select(.titre == "Damien Marquis (Tipim)") | .adre
 visiter "$(jq -r '.fiches[] | select(.titre == "Lÿa") | .adresse' "$TEST/apres.json")" "Visiter le site" "https://exemple.test/lya"
 visiter "$url/jouer/gare-au-chacal/" "BREV_GAME_CFG" "NicoTEST" "Bravo TEST"
 visiter "$url/ou-trouver-nos-jeux/" "Boutique en ligne" "Distributeurs" "Distributeur TEST" "https://exemple.test/distributeur" "sumupstore.com"
+# Newsletter : l'événement en cours est en tête, 5 événements au plus au départ, ni passé ni sans date.
+visiter "$url/" 'class="news"' 'data-size="5"' "Marché ludique TEST" "Sixième événement du mois TEST" "Événements suivants"
+accueil="$(curl -s "$url/")"
+for t in "Événement passé TEST" "Événement sans date TEST"; do
+	if grep -qF -- "$t" <<<"$accueil"; then erreur "« $t » ne doit pas apparaître dans la newsletter"; echecs=$((echecs + 1)); fi
+done
 visiter "$url/contact/" "Une question sur nos jeux, une commande pour votre boutique ou une animation pour votre événement ? Écrivez-nous. TEST"
 [ "$echecs" -eq 0 ] && ok "$n pages visitées, textes personnalisés présents"
 
