@@ -128,6 +128,7 @@
 			items.forEach(function (li, i) {
 				var on = i >= first && i < first + size;
 				li.classList.toggle('off', !on);
+				li.classList.toggle('before', i < first);
 				li.inert = !on;
 				if (on) li.removeAttribute('aria-hidden'); else li.setAttribute('aria-hidden', 'true');
 			});

@@ -256,6 +256,10 @@ select:focus-visible,
   list-style: none;
   margin: -6px -8px;
   padding: 0;
+  /* Pas de « scroll anchoring » sur les cartes : quand le haut de la liste est hors de l'écran,
+     le navigateur ferait défiler la page pour garder les cartes visibles immobiles, et les boutons
+     ‹ › bougeraient. La liste a une hauteur fixe (theme.js) : rien d'autre ne bouge. */
+  overflow-anchor: none;
 }
 .news-item {
   display: grid;
@@ -278,6 +282,13 @@ select:focus-visible,
 .news-in {
   overflow: hidden;
   min-height: 0;
+}
+/* Événements au-dessus de la fenêtre : la carte est calée en bas de sa place qui se replie,
+   elle sort (ou revient) par le haut, comme si la liste défilait. */
+.news-item.before .news-in {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
 }
 .news-in > .news-card {
   margin: 6px 8px;
