@@ -150,8 +150,32 @@
 			x0 = null;
 			if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
 		}, { passive: true });
+		/* Hauteur fixe : la liste garde la hauteur de la plus haute fenêtre possible, pour que les boutons
+		   (et le reste de l'accueil, centré verticalement) ne bougent pas quand les cartes n'ont pas la même hauteur. */
+		var list = box.querySelector('.news-list'), cards = items.map(function (li) { return li.querySelector('.news-card'); });
+		function fit() {
+			var h = cards.map(function (c) {
+				var st = getComputedStyle(c);
+				return c.getBoundingClientRect().height + parseFloat(st.marginTop) + parseFloat(st.marginBottom);
+			}), best = 0;
+			for (var s = 0; s + size <= h.length; s++) {
+				var t = 0;
+				for (var i = s; i < s + size; i++) t += h[i];
+				best = Math.max(best, t);
+			}
+			list.style.minHeight = Math.ceil(best) + 'px';
+		}
+		/* À recalculer quand une carte change de taille (largeur de l'écran, police chargée…). */
+		if (window.ResizeObserver) {
+			var ro = new ResizeObserver(function () { window.requestAnimationFrame(fit); });
+			cards.forEach(function (c) { ro.observe(c); });
+		} else {
+			window.addEventListener('resize', fit);
+			window.addEventListener('load', fit);
+		}
 		nav.hidden = false;
 		show();
+		fit();
 	});
 	var medias = document.querySelector('.medias');
 	if (medias) {
