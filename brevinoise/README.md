@@ -17,7 +17,7 @@ Uniquement une fois connecté en administrateur.
 | Je veux modifier… | Où |
 |---|---|
 | Festivals (affiches), Jeux de société, Escape Box & accessoires, Bandes dessinées, Adhérents | Menus du même nom à gauche. Titre, description, image (à droite), liens, jeux associés, « Ordre » (0 = en premier). À ordre égal, les fiches les plus récentes passent en premier. |
-| Événements de la newsletter (accueil) | Menu **« Newsletters »** : un élément par événement, avec son titre, son image (à droite), sa **Date** (et sa date de fin s'il dure plusieurs jours), ses horaires, son lieu et un lien facultatif. Voir « Newsletter de l'accueil » ci-dessous. |
+| Événements de la newsletter (accueil) | Menu **« Newsletters »** : un élément par événement, avec son titre, son **image de fond** (à droite), sa **Date** (et sa date de fin s'il dure plusieurs jours) ou seulement son mois, son lieu et un lien facultatif. Voir « Newsletter de l'accueil » ci-dessous. |
 | Distributeurs et points de vente (physiques ou en ligne) de la page « Où trouver nos jeux » | Menu **« Points de vente »** : un élément par distributeur ou boutique. Choisir son **Type** (distributeur, physique, en ligne), la ville, l'adresse et le site web. Le champ « Ordre » règle l'ordre dans chaque section. |
 | Couleurs, taille du logo, lien de la boutique, textes des boutons, de l'accueil, des pages, du contact et du pied de page | **Apparence › Personnaliser › La Brévinoise** |
 | Logo | **Apparence › Personnaliser › Identité du site** |
@@ -36,7 +36,14 @@ Un clic sur l'image ou le titre d'un jeu, d'une BD, d'une escape box ou d'un acc
 
 La colonne de droite de l'accueil présente les prochains événements, un par carte : plus besoin de refaire une image chaque mois.
 
-- Chaque événement se crée dans le menu **« Newsletters »**. Sans **Date**, il n'apparaît pas.
+Chaque carte montre l'**image de fond** de l'événement, avec par-dessus :
+- une **pastille calendrier** (jour et mois) en haut à gauche, si le jour est connu ;
+- un **bandeau rouge avec le lieu** en bas, si le champ « Lieu » est rempli.
+
+Le titre ne s'affiche pas sur l'image (il est lu par les lecteurs d'écran) : l'image elle-même doit présenter l'événement. Sans image, le titre s'affiche sur fond bleu. Si le champ « Lien » est rempli, un clic sur la carte ouvre cette adresse.
+
+- Chaque événement se crée dans le menu **« Newsletters »**.
+- Si le jour n'est pas encore connu, laisser **Date** vide et choisir **« Ou seulement le mois »** : la carte s'affiche sans pastille calendrier, jusqu'à la fin du mois. Sans date ni mois, l'événement n'apparaît pas.
 - Au départ, la newsletter montre les événements des 31 prochains jours, 5 au maximum (au moins le prochain, même s'il est plus loin). Les boutons **‹ ›** font défiler la liste d'un événement à la fois ; sur téléphone, on peut aussi glisser vers la gauche ou la droite.
 - Un événement disparaît tout seul le lendemain de son dernier jour : rien à supprimer.
 - Le titre au-dessus (« Nos prochains rendez-vous »), le nombre de jours et le nombre maximum d'événements se règlent dans **Personnaliser › La Brévinoise › Page d'accueil**.

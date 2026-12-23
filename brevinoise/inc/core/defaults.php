@@ -194,13 +194,13 @@ function brev_types() {
 			'name'   => 'Newsletters',
 			'one'    => 'Événement',
 			'icon'   => 'dashicons-calendar-alt',
-			'img'    => 'Image de l’événement',
+			'img'    => 'Image de fond',
 			'fields' => array(
-				'start' => array( 'Date', 'date', 'Premier jour de l’événement. Obligatoire : sans date, l’événement n’apparaît pas dans la newsletter de l’accueil.' ),
+				'start' => array( 'Date', 'date', 'Premier jour de l’événement, affiché dans la pastille calendrier. Sans date ni mois, l’événement n’apparaît pas dans la newsletter de l’accueil.' ),
 				'end'   => array( 'Date de fin', 'date', 'Pour un événement sur plusieurs jours. Vide = un seul jour. L’événement reste affiché jusqu’à ce jour-là.' ),
-				'hours' => array( 'Horaires', 'text', 'Facultatif. Ex. : 10 h – 18 h' ),
-				'place' => array( 'Lieu', 'text', 'Ex. : Médiathèque, Saint-Brevin-les-Pins' ),
-				'link'  => array( 'Lien', 'url', 'Page de l’événement, billetterie… (nouvel onglet). Vide = pas de lien.' ),
+				'month' => array( 'Ou seulement le mois', 'month', 'Si le jour n’est pas encore connu : laisser « Date » vide et choisir le mois. L’événement s’affiche alors sans pastille calendrier, jusqu’à la fin du mois.' ),
+				'place' => array( 'Lieu', 'text', 'Affiché dans le bandeau rouge en bas de l’image. Vide = pas de bandeau. Ex. : St Mars de Coutais – 1 rue Saint Médard' ),
+				'link'  => array( 'Lien', 'url', 'Un clic sur l’événement ouvre cette adresse (nouvel onglet) : page de l’événement, billetterie… Vide = pas de lien.' ),
 			),
 		),
 	);

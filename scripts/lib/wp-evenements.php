@@ -6,7 +6,8 @@
  * un administrateur, avec les images de démonstration du thème (demo/img).
  * Dates calculées à partir d'aujourd'hui, pour que l'accueil montre toujours :
  *   - 6 événements dans les 31 prochains jours (dont un en cours) : 5 affichés au départ ;
- *   - 3 événements plus lointains, atteints avec le bouton « suivants » ;
+ *   - 4 événements plus lointains, atteints avec le bouton « suivants », dont un dont seul le mois est connu
+ *     (sans pastille calendrier) et un sans image (titre affiché) ;
  *   - un événement passé et un sans date, qui ne doivent pas apparaître.
  * Les titres marqués TEST sont vérifiés par test-wp.sh.
  */
@@ -22,15 +23,16 @@ $jour = function ( $n ) {
 $evenements = array(
 	array( 'title' => 'Événement passé TEST', 'img' => 'impro.webp', 'start' => $jour( -12 ), 'end' => $jour( -10 ), 'place' => 'Ne doit pas apparaître' ),
 	array( 'title' => 'Événement sans date TEST', 'img' => 'escape.webp', 'place' => 'Ne doit pas apparaître' ),
-	array( 'title' => 'Marché ludique TEST', 'img' => 'forum.webp', 'start' => $jour( -1 ), 'end' => $jour( 1 ), 'hours' => '10 h – 19 h', 'place' => 'Place de la Marne, Saint-Brevin-les-Pins' ),
-	array( 'title' => 'Après-midi jeux à la médiathèque', 'img' => 'setting.webp', 'start' => $jour( 3 ), 'hours' => '14 h – 18 h', 'place' => 'Médiathèque, Saint-Brevin-les-Pins' ),
-	array( 'title' => 'Fête du Jeu de Ruffiac (56)', 'img' => 'ruffiac.webp', 'start' => $jour( 9 ), 'end' => $jour( 10 ), 'hours' => '10 h – 18 h', 'place' => 'Salle polyvalente, Ruffiac', 'link' => 'https://exemple.test/ruffiac' ),
-	array( 'title' => 'Tournoi Surf and Cats', 'img' => 'surf.webp', 'start' => $jour( 17 ), 'hours' => '15 h', 'place' => 'Saint-Mars-de-Coutais' ),
-	array( 'title' => 'Dédicace LaboTV', 'img' => 'labotv.webp', 'start' => $jour( 23 ), 'hours' => '10 h – 12 h', 'place' => 'Librairie du Pays de Retz' ),
-	array( 'title' => 'Sixième événement du mois TEST', 'img' => 'uhe25.webp', 'start' => $jour( 27 ), 'place' => 'Caché au départ : 5 événements au maximum' ),
+	array( 'title' => 'Marché ludique TEST', 'img' => 'forum.webp', 'start' => $jour( -1 ), 'end' => $jour( 1 ), 'place' => 'Place de la Marne, Saint-Brevin-les-Pins' ),
+	array( 'title' => 'Après-midi jeux à la médiathèque', 'img' => 'setting.webp', 'start' => $jour( 3 ), 'place' => 'Médiathèque, Saint-Brevin-les-Pins' ),
+	array( 'title' => 'Fête du Jeu de Ruffiac (56)', 'img' => 'ruffiac.webp', 'start' => $jour( 9 ), 'end' => $jour( 10 ), 'place' => 'Salle polyvalente, Ruffiac', 'link' => 'https://exemple.test/ruffiac' ),
+	array( 'title' => 'Tournoi Surf and Cats', 'img' => 'surf.webp', 'start' => $jour( 17 ), 'place' => 'Saint-Mars-de-Coutais' ),
+	array( 'title' => 'Dédicace LaboTV', 'img' => 'labotv.webp', 'start' => $jour( 23 ), 'place' => 'Librairie du Pays de Retz' ),
+	array( 'title' => 'Sixième événement du mois TEST', 'img' => 'uhe25.webp', 'start' => $jour( 27 ), 'place' => 'Salle des fêtes, Clisson' ),
 	array( 'title' => 'Ambazac terre de jeux (87)', 'img' => 'ambazac.webp', 'start' => $jour( 40 ), 'end' => $jour( 41 ), 'place' => 'Rue Anna Beillot, Ambazac', 'link' => 'https://exemple.test/ambazac' ),
-	array( 'title' => 'Parc de la Guérivière (44)', 'img' => 'gueriviere.webp', 'start' => $jour( 55 ), 'hours' => '14 h – 17 h', 'place' => 'Villeneuve-en-Retz' ),
-	array( 'title' => 'Soirée jeux de l’association', 'start' => $jour( 75 ), 'hours' => '20 h 30', 'place' => '17 avenue de la Prinais, Saint-Brevin-les-Pins' ),
+	array( 'title' => 'Parc de la Guérivière (44)', 'img' => 'gueriviere.webp', 'start' => $jour( 55 ), 'place' => 'Villeneuve-en-Retz' ),
+	array( 'title' => 'Mois seulement TEST', 'img' => 'pepino.webp', 'month' => gmdate( 'Y-m', strtotime( '+2 months', strtotime( current_time( 'Y-m' ) . '-01 12:00:00 UTC' ) ) ), 'place' => 'Saint-Brevin-les-Pins' ),
+	array( 'title' => 'Soirée jeux de l’association', 'start' => $jour( 75 ), 'place' => '17 avenue de la Prinais, Saint-Brevin-les-Pins' ),
 );
 
 $n = 0;

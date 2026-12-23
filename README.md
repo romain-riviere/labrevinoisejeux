@@ -348,7 +348,7 @@ Presque tout le thème est piloté par trois listes :
   - les colonnes de la liste dans l'administration ;
   - l'import de démonstration.
 
-  Types de champs disponibles : `text`, `url`, `games`, `gallery`, `play`, `kind`, `salekind` (sorte de point de vente, clés de `brev_sale_kinds()`), `date` (champ date du navigateur, enregistré en `AAAA-MM-JJ` par `brev_clean_date()`). Un nouveau type demande de compléter l'affichage et l'enregistrement dans `inc/content/post-types.php`.
+  Types de champs disponibles : `text`, `url`, `games`, `gallery`, `play`, `kind`, `salekind` (sorte de point de vente, clés de `brev_sale_kinds()`), `date` (champ date du navigateur, enregistré en `AAAA-MM-JJ` par `brev_clean_date()`), `month` (liste des mois à venir, enregistré en `AAAA-MM` par `brev_clean_month()` : événement dont seul le mois est connu). Un nouveau type demande de compléter l'affichage et l'enregistrement dans `inc/content/post-types.php`.
 
 - **`brev_nav_games()`** : les jeux jouables dans le navigateur, fournis dans `jeux/`.
 

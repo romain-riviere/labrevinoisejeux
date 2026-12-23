@@ -163,6 +163,22 @@ function brev_render_fields( $post, $box ) {
 			echo '</select>';
 		} elseif ( 'date' === $type ) {
 			printf( '<input type="date" id="%s" name="%s" value="%s">', esc_attr( $id ), esc_attr( $id ), esc_attr( brev_clean_date( $val ) ) );
+		} elseif ( 'month' === $type ) {
+			/* Liste de mois plutôt qu'un champ « month » : Firefox et Safari pour ordinateur n'en ont pas. */
+			$val    = brev_clean_month( $val );
+			$months = array();
+			$base   = strtotime( current_time( 'Y-m' ) . '-01 12:00:00 UTC' );
+			for ( $i = 0; $i < 36; $i++ ) {
+				$months[] = gmdate( 'Y-m', strtotime( '+' . $i . ' months', $base ) );
+			}
+			if ( $val && ! in_array( $val, $months, true ) ) {
+				array_unshift( $months, $val );
+			}
+			echo '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $id ) . '"><option value="">—</option>';
+			foreach ( $months as $m ) {
+				printf( '<option value="%s" %s>%s</option>', esc_attr( $m ), selected( $val, $m, false ), esc_html( brev_month_label( $m, true ) ) );
+			}
+			echo '</select>';
 		} else {
 			printf(
 				'<input type="%s" class="large-text" id="%s" name="%s" value="%s"%s>',
@@ -215,6 +231,8 @@ function brev_save_fields( $post_id, $post ) {
 				$v = 'Accessoire' === $raw ? 'Accessoire' : 'Escape Box';
 			} elseif ( 'date' === $type ) {
 				$v = brev_clean_date( $raw );
+			} elseif ( 'month' === $type ) {
+				$v = brev_clean_month( $raw );
 			} else {
 				$v = sanitize_text_field( $raw );
 			}
@@ -232,6 +250,20 @@ function brev_save_fields( $post_id, $post ) {
 function brev_clean_date( $v ) {
 	$v = trim( is_scalar( $v ) ? (string) $v : '' );
 	if ( ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $v, $m ) || ! checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ) {
+		return '';
+	}
+	return $v;
+}
+
+/**
+ * Mois au format AAAA-MM, ou vide s'il n'est pas valide.
+ *
+ * @param mixed $v Valeur.
+ * @return string
+ */
+function brev_clean_month( $v ) {
+	$v = trim( is_scalar( $v ) ? (string) $v : '' );
+	if ( ! preg_match( '/^(\d{4})-(\d{2})$/', $v, $m ) || (int) $m[2] < 1 || (int) $m[2] > 12 ) {
 		return '';
 	}
 	return $v;
@@ -278,8 +310,8 @@ add_action(
 					if ( 'brev_img' === $col ) {
 						echo get_the_post_thumbnail( $id, array( 56, 56 ) ) ?: '<span class="brev-noimg">—</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 					} elseif ( 'brev_info' === $col && 'evenement' === $k ) {
-						$s = get_post_meta( $id, '_brev_start', true );
-						echo esc_html( $s ? brev_event_when( $s, get_post_meta( $id, '_brev_end', true ), true ) : '— (pas de date : non affiché)' );
+						$ev = brev_event_dates( $id );
+						echo esc_html( $ev ? brev_event_label( $ev, true ) . ( $ev['day'] ? '' : ' (mois seulement)' ) : '— (pas de date : non affiché)' );
 					} elseif ( 'brev_info' === $col ) {
 						$m = 'adherent' === $k ? 'role' : ( 'festival' === $k ? 'date' : 'link' );
 						$v = get_post_meta( $id, '_brev_' . $m, true );
