@@ -667,8 +667,8 @@ function brev_news_card( $e, $lazy = false ) {
  * et les boutons ‹ › vers les newsletters des autres mois (theme.js).
  * Toutes les newsletters sont empilées au même endroit : le bloc garde la hauteur de la plus longue,
  * les boutons et le reste de la page ne bougent pas d'un mois à l'autre.
- * Une newsletter montre au plus 4 événements à la fois ; ses boutons ˄ ˅ font défiler les autres un par un.
- * Pour le mois en cours, la liste commence au premier événement qui n'est pas terminé.
+ * Une newsletter montre au plus 4 événements à la fois, en commençant par le premier ;
+ * ses boutons ˄ ˅ font défiler les autres un par un.
  *
  * @param array $news Newsletters (brev_newsletters()).
  */
@@ -697,15 +697,6 @@ function brev_news( $news ) {
 		$total  = count( $events );
 		$size   = min( 4, $total );
 		$first  = 0;
-		if ( $m === $now ) {
-			$today = current_time( 'Y-m-d' );
-			foreach ( $events as $j => $e ) {
-				if ( $e['start'] && $e['end'] < $today ) {
-					$first = $j + 1; // Événement terminé : la liste commence après.
-				}
-			}
-			$first = max( 0, min( $first, $total - $size ) );
-		}
 		echo '<section class="nl-panel ' . esc_attr( $state ) . '" data-month="' . esc_attr( $label( $m ) ) . '" aria-label="' . esc_attr( 'Newsletter de ' . brev_month_label( $m, true ) ) . '"' . ( $i === $cur ? '' : ' inert aria-hidden="true"' ) . '>';
 		echo '<div class="news" data-news data-size="' . (int) $size . '" data-first="' . (int) $first . '"><ol class="news-list">';
 		foreach ( $events as $j => $e ) {

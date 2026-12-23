@@ -48,7 +48,7 @@ La colonne de droite de l'accueil présente la **newsletter du mois en cours**. 
 - **« + Ajouter un événement »** : un événement personnalisé, avec son **titre**, son **image**, et si on veut sa **date** et son **lieu** ;
 - **« + Ajouter un festival »** : choisir un festival dans la liste. Son titre, son image, sa date (champs « Début » et « Fin » du festival) et son lieu sont repris du festival, à jour : **modifier le festival modifie aussi la newsletter**.
 
-Une newsletter montre **4 événements au plus** à la fois : s'il y en a davantage, les flèches **˄ ˅** sous la liste les font défiler un par un. Pour le mois en cours, la liste commence au premier événement qui n'est pas encore passé.
+Une newsletter montre **4 événements au plus** à la fois : s'il y en a davantage, les flèches **˄ ˅** sous la liste les font défiler un par un.
 
 Le titre de la newsletter ne sert qu'à la retrouver dans la liste (laissé vide, il devient « Newsletter » suivi du mois). Les événements s'affichent dans l'ordre de leur date, ceux sans date à la fin.
 
