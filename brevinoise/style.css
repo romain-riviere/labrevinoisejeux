@@ -299,12 +299,75 @@ select:focus-visible,
 .nl-panel.is-right {
   transform: translateX(35%);
 }
-.nl-list {
+/* Événements d'une newsletter : une fenêtre de 4 au plus ; ˄ ˅ la décalent d'un événement. */
+.news {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.news-list {
   list-style: none;
-  margin: 0;
+  margin: -6px -8px;
   padding: 0;
+  overflow-anchor: none;
+}
+.news-item {
   display: grid;
-  gap: 12px;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 0.45s ease,
+    opacity 0.35s ease;
+}
+/* Événement masqué : sa hauteur se replie pendant que le suivant se déplie (les cartes ont toutes
+   la même hauteur : la liste ne change pas de taille), puis il devient invisible pour le clavier. */
+.news-item.off {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.45s ease,
+    opacity 0.3s ease,
+    visibility 0s linear 0.45s;
+}
+.news-in {
+  overflow: hidden;
+  min-height: 0;
+}
+/* Événements au-dessus de la fenêtre : la carte est calée en bas de sa place qui se replie,
+   elle sort (ou revient) par le haut, comme si la liste défilait. */
+.news-item.before .news-in {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.news-in > .news-card {
+  margin: 6px 8px;
+}
+.news-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.news-nav[hidden] {
+  display: none;
+}
+/* Défilement vertical : flèches vers le haut et le bas, pour ne pas les confondre avec ‹ › des mois. */
+.news-nav .news-btn {
+  width: 38px;
+  height: 38px;
+  font-size: 24px;
+}
+.news-nav .news-btn span {
+  display: inline-block;
+  transform: rotate(90deg);
+}
+.news-count {
+  min-width: 10ch;
+  text-align: center;
+  color: var(--mute);
+  font-weight: 800;
 }
 /* Carte : l'image de l'événement en fond, la pastille calendrier en haut à gauche, le lieu en bas. */
 .news-card {

@@ -98,15 +98,17 @@ function brev_types() {
 		'festival' => array(
 			'pt'     => 'brev_festival',
 			'slug'   => 'festivals',
-			'name'   => 'Festivals (affiches)',
+			'name'   => 'Festivals',
 			'one'    => 'Affiche de festival',
 			'icon'   => 'dashicons-format-image',
 			'img'    => "Image de l'affiche",
 			'fields' => array(
-				'date'  => array( 'Date et horaires', 'text', 'Ex. : Sam. 17 et dim. 18 octobre 2026, 10 h – 18 h' ),
+				'start' => array( 'Début', 'datetime', 'Premier jour, et l’heure d’ouverture si on la connaît.' ),
+				'end'   => array( 'Fin', 'datetime', 'Dernier jour (vide = un seul jour), et l’heure de fermeture. Affiché : « Sam. 17 et dim. 18 octobre 2026, 10 h – 18 h ».' ),
+				/* Ancien champ texte (jusqu'à 1.5.2), remplacé par Début et Fin : conservé en base, plus modifiable,
+				   et encore affiché tant que « Début » est vide. Le 4ᵉ élément « retired » le retire du formulaire. */
+				'date'  => array( 'Ancien texte « Date et horaires »', 'text', 'Remplacé par « Début » et « Fin » : il reste affiché sur le site tant que « Début » est vide.', 'retired' ),
 				'place' => array( 'Lieu', 'text', '' ),
-				'start' => array( 'Premier jour (calendrier)', 'date', 'Facultatif : affiché dans la pastille calendrier quand le festival est ajouté à une newsletter.' ),
-				'end'   => array( 'Dernier jour (calendrier)', 'date', 'Pour un festival sur plusieurs jours. Vide = un seul jour.' ),
 				'link'  => array( 'Lien de redirection', 'url', 'Page du festival, billetterie… Laisser vide pour aucun bouton.' ),
 				'games' => array( 'Jeux associés', 'games', 'Affichés dans la fenêtre d’infos.' ),
 			),

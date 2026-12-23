@@ -119,6 +119,13 @@ function brev_render_fields( $post, $box ) {
 		list( $label, $type, $help ) = $def;
 		$val = get_post_meta( $post->ID, '_brev_' . $f, true );
 		$id  = 'brev_' . $f;
+		if ( isset( $def[3] ) && 'retired' === $def[3] ) {
+			/* Ancien champ : affiché pour mémoire s'il est rempli, jamais modifié ni effacé. */
+			if ( is_scalar( $val ) && '' !== trim( (string) $val ) ) {
+				echo '<tr><th>' . esc_html( $label ) . '</th><td><p><em>' . esc_html( $val ) . '</em></p><p class="description">' . esc_html( $help ) . '</p></td></tr>';
+			}
+			continue;
+		}
 		echo '<tr><th><label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label></th><td>';
 		if ( 'games' === $type ) {
 			$val = array_map( 'intval', (array) $val );
@@ -166,6 +173,16 @@ function brev_render_fields( $post, $box ) {
 			brev_render_events_field( $val );
 		} elseif ( 'date' === $type ) {
 			printf( '<input type="date" id="%s" name="%s" value="%s">', esc_attr( $id ), esc_attr( $id ), esc_attr( brev_clean_date( $val ) ) );
+		} elseif ( 'datetime' === $type ) {
+			$val = brev_clean_datetime( $val );
+			printf(
+				'<span class="brev-datetime"><input type="date" id="%1$s" name="%2$s[d]" value="%3$s"> <label>à <input type="time" name="%2$s[t]" value="%4$s" step="900" aria-label="%5$s"></label> <span class="description">(heure facultative)</span></span>',
+				esc_attr( $id ),
+				esc_attr( $id ),
+				esc_attr( substr( $val, 0, 10 ) ),
+				esc_attr( (string) substr( $val, 11, 5 ) ),
+				esc_attr( $label . ' : heure' )
+			);
 		} elseif ( 'month' === $type ) {
 			/* Liste de mois plutôt qu'un champ « month » : Firefox et Safari pour ordinateur n'en ont pas.
 			   Un an en arrière (pour compléter une newsletter passée) et deux ans en avant. */
@@ -221,8 +238,13 @@ function brev_save_fields( $post_id, $post ) {
 	}
 	foreach ( brev_types()[ $k ]['fields'] as $f => $def ) {
 		$type = $def[1];
+		if ( isset( $def[3] ) && 'retired' === $def[3] ) {
+			continue; // Ancien champ : la valeur enregistrée est gardée telle quelle.
+		}
 		if ( 'games' === $type ) {
 			$v = isset( $_POST['brev_games'] ) ? array_values( array_filter( array_map( 'absint', (array) wp_unslash( $_POST['brev_games'] ) ) ) ) : array();
+		} elseif ( 'datetime' === $type ) {
+			$v = brev_clean_datetime( isset( $_POST[ 'brev_' . $f ] ) ? wp_unslash( $_POST[ 'brev_' . $f ] ) : '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		} elseif ( 'events' === $type ) {
 			$v = brev_clean_events( isset( $_POST[ 'brev_' . $f ] ) ? wp_unslash( $_POST[ 'brev_' . $f ] ) : array() ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		} else {
@@ -262,6 +284,29 @@ function brev_clean_date( $v ) {
 		return '';
 	}
 	return $v;
+}
+
+/**
+ * Date et heure facultative : « AAAA-MM-JJ » ou « AAAA-MM-JJ HH:MM », ou vide si la date n'est pas valide.
+ * Accepte aussi le formulaire (array( 'd' => date, 't' => heure )) ; une heure invalide est ignorée.
+ *
+ * @param mixed $v Valeur.
+ * @return string
+ */
+function brev_clean_datetime( $v ) {
+	if ( is_array( $v ) ) {
+		$d = isset( $v['d'] ) && is_scalar( $v['d'] ) ? (string) $v['d'] : '';
+		$t = isset( $v['t'] ) && is_scalar( $v['t'] ) ? (string) $v['t'] : '';
+	} else {
+		$v = trim( is_scalar( $v ) ? (string) $v : '' );
+		$d = substr( $v, 0, 10 );
+		$t = trim( (string) substr( $v, 10 ), " T\t" );
+	}
+	$d = brev_clean_date( $d );
+	if ( ! $d ) {
+		return '';
+	}
+	return preg_match( '/^([01]\d|2[0-3]):([0-5]\d)/', trim( $t ), $m ) ? $d . ' ' . $m[1] . ':' . $m[2] : $d;
 }
 
 /**
@@ -361,10 +406,10 @@ function brev_event_row( $i, $r, $fests ) {
 		$fid = isset( $r['festival'] ) ? (int) $r['festival'] : 0;
 		echo '<div class="brev-ev-fields"><label><span>Festival</span><select name="' . esc_attr( $n . '[festival]' ) . '"><option value="">— Choisir un festival —</option>';
 		foreach ( $fests as $f ) {
-			$when = trim( (string) get_post_meta( $f->ID, '_brev_date', true ) );
+			$when = brev_festival_when( $f, false );
 			printf( '<option value="%d" %s>%s</option>', (int) $f->ID, selected( $fid, (int) $f->ID, false ), esc_html( get_the_title( $f ) . ( $when ? ' — ' . $when : '' ) . ( 'publish' === $f->post_status ? '' : ' (non publié)' ) ) );
 		}
-		echo '</select></label><p class="description">Titre, image, date (champs « calendrier ») et lieu sont repris du festival : le modifier met la newsletter à jour.</p></div>';
+		echo '</select></label><p class="description">Titre, image, date (champs « Début » et « Fin ») et lieu sont repris du festival : le modifier met la newsletter à jour.</p></div>';
 	} else {
 		$img = ! empty( $r['image'] ) ? wp_get_attachment_image_url( (int) $r['image'], 'medium' ) : '';
 		echo '<div class="brev-ev-img"><input type="hidden" class="brev-ev-image" name="' . esc_attr( $n . '[image]' ) . '" value="' . esc_attr( $img ? (int) $r['image'] : '' ) . '">';
@@ -447,8 +492,11 @@ add_action(
 						$m = brev_clean_month( get_post_meta( $id, '_brev_month', true ) );
 						$n = count( brev_newsletter_events( get_post_meta( $id, '_brev_events', true ) ) );
 						echo esc_html( $m ? ucfirst( brev_month_label( $m, true ) ) . ' · ' . sprintf( _n( '%d événement', '%d événements', $n, 'brevinoise' ), $n ) : '— (pas de mois : non affichée)' );
+					} elseif ( 'brev_info' === $col && 'festival' === $k ) {
+						$v = brev_festival_when( get_post( $id ), false );
+						echo esc_html( $v ? $v : '—' );
 					} elseif ( 'brev_info' === $col ) {
-						$m = 'adherent' === $k ? 'role' : ( 'festival' === $k ? 'date' : 'link' );
+						$m = 'adherent' === $k ? 'role' : 'link';
 						$v = get_post_meta( $id, '_brev_' . $m, true );
 						echo 'link' === $m && $v ? '<a href="' . esc_url( $v ) . '" target="_blank" rel="noopener">' . esc_html( wp_parse_url( $v, PHP_URL_HOST ) ) . '</a>' : esc_html( $v ? $v : '—' );
 					} elseif ( 'menu_order' === $col ) {

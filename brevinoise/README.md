@@ -16,7 +16,7 @@ Uniquement une fois connecté en administrateur.
 
 | Je veux modifier… | Où |
 |---|---|
-| Festivals (affiches), Jeux de société, Escape Box & accessoires, Bandes dessinées, Adhérents | Menus du même nom à gauche. Titre, description, image (à droite), liens, jeux associés, « Ordre » (0 = en premier). À ordre égal, les fiches les plus récentes passent en premier. |
+| Festivals, Jeux de société, Escape Box & accessoires, Bandes dessinées, Adhérents | Menus du même nom à gauche. Titre, description, image (à droite), liens, jeux associés, « Ordre » (0 = en premier). À ordre égal, les fiches les plus récentes passent en premier. |
 | Newsletter de l'accueil (une par mois) | Menu **« Newsletters »** : une newsletter par mois, avec ses événements. Voir « Newsletter de l'accueil » ci-dessous. |
 | Distributeurs et points de vente (physiques ou en ligne) de la page « Où trouver nos jeux » | Menu **« Points de vente »** : un élément par distributeur ou boutique. Choisir son **Type** (distributeur, physique, en ligne), la ville, l'adresse et le site web. Le champ « Ordre » règle l'ordre dans chaque section. |
 | Couleurs, taille du logo, lien de la boutique, textes des boutons, de l'accueil, des pages, du contact et du pied de page | **Apparence › Personnaliser › La Brévinoise** |
@@ -32,13 +32,23 @@ Un clic sur l'image ou le titre d'un jeu, d'une BD, d'une escape box ou d'un acc
 - Le carrousel se remplit avec le champ « Galerie d'images » de la fiche.
 - La vidéo vient du champ « Lien vidéo ».
 
+### Dates des festivals
+
+Chaque festival a deux champs **Début** et **Fin** : un jour, et si on la connaît, une heure (ouverture pour Début, fermeture pour Fin). Pour un festival d'un seul jour, laisser la date de Fin vide ou mettre le même jour. Le site écrit la date tout seul :
+- sous l'affiche, dans la liste des festivals : « Sam. 17 et dim. 18 octobre 2026 » ;
+- dans la fenêtre d'infos du festival et sur sa page : « Sam. 17 et dim. 18 octobre 2026, 10 h – 18 h ».
+
+L'ancien champ texte « Date et horaires » n'est plus modifiable. Son contenu reste affiché sur le site (et rappelé dans la fiche, en italique) tant que « Début » n'est pas rempli : il suffit de remplir Début et Fin sur chaque festival pour passer aux nouvelles dates.
+
 ### Newsletter de l'accueil
 
 La colonne de droite de l'accueil présente la **newsletter du mois en cours**. Les boutons **‹ ›** de part et d'autre du nom du mois mènent aux newsletters des mois précédents et suivants (sur téléphone, on peut aussi glisser vers la gauche ou la droite).
 
 **Créer la newsletter d'un mois** : menu **« Newsletters › Ajouter »**, choisir le **Mois**, puis ajouter les événements :
 - **« + Ajouter un événement »** : un événement personnalisé, avec son **titre**, son **image**, et si on veut sa **date** et son **lieu** ;
-- **« + Ajouter un festival »** : choisir un festival dans la liste. Son titre, son image, sa date et son lieu sont repris du festival, à jour : **modifier le festival modifie aussi la newsletter**. Pour la pastille calendrier, remplir les champs « Premier jour (calendrier) » et « Dernier jour (calendrier) » du festival.
+- **« + Ajouter un festival »** : choisir un festival dans la liste. Son titre, son image, sa date (champs « Début » et « Fin » du festival) et son lieu sont repris du festival, à jour : **modifier le festival modifie aussi la newsletter**.
+
+Une newsletter montre **4 événements au plus** à la fois : s'il y en a davantage, les flèches **˄ ˅** sous la liste les font défiler un par un. Pour le mois en cours, la liste commence au premier événement qui n'est pas encore passé.
 
 Le titre de la newsletter ne sert qu'à la retrouver dans la liste (laissé vide, il devient « Newsletter » suivi du mois). Les événements s'affichent dans l'ordre de leur date, ceux sans date à la fin.
 

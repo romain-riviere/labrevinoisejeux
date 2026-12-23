@@ -22,8 +22,8 @@ if ( is_404() ) {
 		if ( get_post_meta( $p->ID, '_brev_role', true ) ) {
 			echo '<p><b>' . esc_html( get_post_meta( $p->ID, '_brev_role', true ) ) . '</b></p>';
 		}
-		if ( get_post_meta( $p->ID, '_brev_date', true ) ) {
-			echo '<p><b>' . esc_html( get_post_meta( $p->ID, '_brev_date', true ) ) . '</b><br>' . esc_html( get_post_meta( $p->ID, '_brev_place', true ) ) . '</p>';
+		if ( 'festival' === $k && ( brev_festival_when( $p ) || get_post_meta( $p->ID, '_brev_place', true ) ) ) {
+			echo '<p><b>' . esc_html( brev_festival_when( $p ) ) . '</b><br>' . esc_html( get_post_meta( $p->ID, '_brev_place', true ) ) . '</p>';
 		}
 	}
 	the_content();

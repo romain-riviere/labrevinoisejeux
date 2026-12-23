@@ -142,8 +142,10 @@ wp post meta update "$vente" _brev_link "https://exemple.test/distributeur" >/de
 
 # Newsletters : ajoutées en 1.6.0, inconnues de la version publiée.
 # Plusieurs mois avec les images et les festivals de la démonstration, pour voir la newsletter avec make site.
-mois="$(wp eval-file /scripts/wp-newsletters.php | tail -n 1)"
-[ -n "$mois" ] || stop "Newsletters de test non créées"
+sortie="$(wp eval-file /scripts/wp-newsletters.php)"
+mois="$(sed -n 1p <<<"$sortie")"
+quand="$(sed -n 2p <<<"$sortie")"
+[ -n "$mois" ] && [ -n "$quand" ] || stop "Newsletters de test non créées"
 
 etape "Visite des pages publiques"
 echecs=0
@@ -173,7 +175,10 @@ visiter "$(jq -r '.fiches[] | select(.titre == "Lÿa") | .adresse' "$TEST/apres.
 visiter "$url/jouer/gare-au-chacal/" "BREV_GAME_CFG" "NicoTEST" "Bravo TEST"
 visiter "$url/ou-trouver-nos-jeux/" "Boutique en ligne" "Distributeurs" "Distributeur TEST" "https://exemple.test/distributeur" "sumupstore.com"
 # Newsletter : celle du mois en cours au départ, les festivals suivent leurs modifications, pas de newsletter sans mois.
-visiter "$url/" 'class="nl"' "class=\"nl-panel is-on\" data-month=\"$mois\"" "Après-midi jeux TEST" "Sans date TEST" "Lieu modifié TEST" "Newsletter suivante"
+visiter "$url/" 'class="nl"' "class=\"nl-panel is-on\" data-month=\"$mois\"" 'data-size="4"' "Après-midi jeux TEST" "Sans date TEST" "Lieu modifié TEST" "Newsletter suivante" "Événements suivants"
+# Festivals : champs Début et Fin (« …, 10 h – 18 h », espaces insécables) ; sans eux, l'ancien texte « Date et horaires ».
+nbsp="$(printf '\302\240')"
+visiter "$url/festivals/" "$quand" "10${nbsp}h – 18${nbsp}h" "Sam. 5 septembre 2026, 10 h – 13 h"
 if curl -s "$url/" | grep -qF "Orphelin TEST"; then erreur "Une newsletter sans mois ne doit pas apparaître"; echecs=$((echecs + 1)); fi
 visiter "$url/contact/" "Une question sur nos jeux, une commande pour votre boutique ou une animation pour votre événement ? Écrivez-nous. TEST"
 [ "$echecs" -eq 0 ] && ok "$n pages visitées, textes personnalisés présents"

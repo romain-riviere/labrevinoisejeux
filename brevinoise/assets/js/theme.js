@@ -117,6 +117,35 @@
 		window.addEventListener('resize', update);
 		c.update = update; update();
 	});
+	/* Événements d'une newsletter : une fenêtre de « size » événements ; ˄ ˅ la décalent d'un événement.
+	   Le premier se replie pendant que le suivant se déplie (transition CSS sur .news-item.off). */
+	document.querySelectorAll('[data-news]').forEach(function (box) {
+		var items = [].slice.call(box.querySelectorAll('.news-item')), size = parseInt(box.dataset.size, 10) || 1;
+		var nav = box.querySelector('.news-nav'), first = parseInt(box.dataset.first, 10) || 0;
+		if (!nav || items.length <= size) return;
+		var prev = nav.querySelector('.news-prev'), next = nav.querySelector('.news-next'), count = nav.querySelector('.news-count');
+		function show() {
+			items.forEach(function (li, i) {
+				var on = i >= first && i < first + size;
+				li.classList.toggle('off', !on);
+				li.classList.toggle('before', i < first);
+				li.inert = !on;
+				if (on) li.removeAttribute('aria-hidden'); else li.setAttribute('aria-hidden', 'true');
+			});
+			var focused = document.activeElement;
+			prev.disabled = first <= 0;
+			next.disabled = first + size >= items.length;
+			if (focused === prev && prev.disabled) next.focus();
+			else if (focused === next && next.disabled) prev.focus();
+			count.textContent = (size > 1 ? (first + 1) + '–' + (first + size) : (first + 1)) + ' sur ' + items.length;
+		}
+		function go(d) { first = Math.max(0, Math.min(items.length - size, first + d)); show(); }
+		prev.addEventListener('click', function () { go(-1); });
+		next.addEventListener('click', function () { go(1); });
+		nav.hidden = false;
+		show();
+	});
+
 	/* Newsletter de l'accueil : ‹ › affichent la newsletter du mois précédent ou suivant.
 	   Les newsletters sont empilées (style.css) ; celle qui part glisse d'un côté, celle qui arrive vient de l'autre.
 	   Les images des autres mois ne se chargent qu'à l'approche (data-src). */

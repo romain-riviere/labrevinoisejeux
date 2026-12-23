@@ -2,7 +2,7 @@
 
 Thème du site de **La Brévinoise Jeux**, section d'édition de jeux de société de l'association culturelle La Brévinoise (Saint-Brévin-les-Pins).
 
-Il couvre les festivals (affiches), les jeux de société, les escape box et accessoires, les bandes dessinées, les adhérents, la page Contact et le jeu en ligne « Gare au Chacal ». Tout se modifie depuis l'administration WordPress.
+Il couvre les festivals (leurs affiches), les jeux de société, les escape box et accessoires, les bandes dessinées, les adhérents, la page Contact et le jeu en ligne « Gare au Chacal ». Tout se modifie depuis l'administration WordPress.
 
 - **Pour les personnes qui gèrent le site** (ajouter un jeu, changer un texte…) : voir [`brevinoise/README.md`](brevinoise/README.md) (inclus dans le zip du thème).
 - **Ce document** s'adresse à qui modifie le code du thème et publie de nouvelles versions.
@@ -348,7 +348,8 @@ Presque tout le thème est piloté par trois listes :
   - les colonnes de la liste dans l'administration ;
   - l'import de démonstration.
 
-  Types de champs disponibles : `text`, `url`, `games`, `gallery`, `play`, `kind`, `salekind` (sorte de point de vente, clés de `brev_sale_kinds()`), `date` (champ date du navigateur, enregistré en `AAAA-MM-JJ` par `brev_clean_date()`), `month` (liste de mois, enregistré en `AAAA-MM` par `brev_clean_month()` : mois d'une newsletter), `events` (liste d'événements d'une newsletter, enregistrée en tableau par `brev_clean_events()` : événements personnalisés `title`/`image`/`date`/`place`, ou festivals référencés par leur identifiant et lus à chaque affichage par `brev_newsletter_events()`). Un nouveau type demande de compléter l'affichage et l'enregistrement dans `inc/content/post-types.php`.
+  Un 4ᵉ élément `'retired'` retire un ancien champ du formulaire : sa valeur reste en base, jamais modifiée ni effacée, et rappelée dans la fiche si elle est remplie (c'est le cas du texte « Date et horaires » des festivals, remplacé en 1.6.0 par Début et Fin, et encore affiché tant que Début est vide).
+  Types de champs disponibles : `text`, `url`, `games`, `gallery`, `play`, `kind`, `salekind` (sorte de point de vente, clés de `brev_sale_kinds()`), `date` (champ date du navigateur, enregistré en `AAAA-MM-JJ` par `brev_clean_date()`), `datetime` (date et heure facultative, enregistrées en `AAAA-MM-JJ` ou `AAAA-MM-JJ HH:MM` par `brev_clean_datetime()` : Début et Fin des festivals, mis en forme par `brev_festival_when()`), `month` (liste de mois, enregistré en `AAAA-MM` par `brev_clean_month()` : mois d'une newsletter), `events` (liste d'événements d'une newsletter, enregistrée en tableau par `brev_clean_events()` : événements personnalisés `title`/`image`/`date`/`place`, ou festivals référencés par leur identifiant et lus à chaque affichage par `brev_newsletter_events()`). Un nouveau type demande de compléter l'affichage et l'enregistrement dans `inc/content/post-types.php`.
 
 - **`brev_nav_games()`** : les jeux jouables dans le navigateur, fournis dans `jeux/`.
 

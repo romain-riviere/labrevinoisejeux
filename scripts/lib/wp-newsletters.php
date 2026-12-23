@@ -8,7 +8,8 @@
  *   - événements personnalisés avec ou sans date, image et lieu ;
  *   - festivals ajoutés à la newsletter, puis modifiés : la newsletter doit suivre ;
  *   - une newsletter sans mois, qui ne doit pas apparaître.
- * Affiche le nom du mois en cours (« Décembre 2026 »), vérifié par test-wp.sh.
+ * Affiche, vérifiés par test-wp.sh : le nom du mois en cours (« Décembre 2026 »), puis la date complète
+ * d'un festival rempli avec les champs Début et Fin (« Dim. 6 et lun. 7 décembre 2026, 10 h – 18 h »).
  */
 
 if ( ! function_exists( 'brev_newsletters' ) || ! isset( brev_types()['newsletter'] ) ) {
@@ -44,8 +45,8 @@ $ruffiac = $festival( 'Fête du Jeu de Ruffiac (56)' );
 $ambazac = $festival( 'Ambazac terre de jeux (87)' );
 $forum   = $festival( 'Forum des assos de Saint-Mars-de-Coutais (44)' );
 $m0      = $mois( 0 );
-update_post_meta( $ruffiac, '_brev_start', $m0 . '-06' );
-update_post_meta( $ruffiac, '_brev_end', $m0 . '-07' );
+update_post_meta( $ruffiac, '_brev_start', $m0 . '-06 10:00' );
+update_post_meta( $ruffiac, '_brev_end', $m0 . '-07 18:00' );
 update_post_meta( $ambazac, '_brev_start', $m0 . '-20' );
 
 $newsletter(
@@ -83,4 +84,4 @@ $newsletter( 'Newsletter sans mois', '', array( $perso( 'Orphelin TEST', 'impro.
 /* Un festival modifié après coup : la newsletter doit afficher son nouveau lieu. */
 update_post_meta( $ruffiac, '_brev_place', 'Lieu modifié TEST' );
 
-echo ucfirst( brev_month_label( $m0, true ) ), "\n";
+echo ucfirst( brev_month_label( $m0, true ) ), "\n", brev_festival_when( $ruffiac ), "\n";

@@ -281,7 +281,7 @@ function brev_pop_template( $p, $k ) {
 		if ( $img ) {
 			echo '<img class="pimg" src="' . esc_url( $img ) . '" alt="">';
 		}
-		echo '<h3>' . esc_html( get_the_title( $p ) ) . '</h3><p class="pmeta"><b>' . esc_html( get_post_meta( $p->ID, '_brev_date', true ) ) . '</b><br>' . esc_html( get_post_meta( $p->ID, '_brev_place', true ) ) . '</p>';
+		echo '<h3>' . esc_html( get_the_title( $p ) ) . '</h3><p class="pmeta"><b>' . esc_html( brev_festival_when( $p ) ) . '</b><br>' . esc_html( get_post_meta( $p->ID, '_brev_place', true ) ) . '</p>';
 		echo $desc . $list; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		if ( $link ) {
 			echo '<a class="btn sm" href="' . esc_url( $link ) . '" target="_blank" rel="noopener">En savoir plus →</a>';
@@ -302,13 +302,11 @@ function brev_pop_template( $p, $k ) {
 function brev_fest_card( $p ) {
 	$img   = brev_img( $p );
 	$title = get_the_title( $p );
-	$date  = (string) get_post_meta( $p->ID, '_brev_date', true );
 	echo '<div><article class="fest" tabindex="0" data-pop="' . (int) $p->ID . '" aria-haspopup="dialog" aria-label="' . esc_attr( $title . ' : afficher les détails' ) . '">';
 	echo $img ? '<img src="' . esc_url( $img ) . '" alt="' . esc_attr( 'Affiche : ' . $title ) . '" loading="lazy">' : '<div class="avatar fph">' . esc_html( $title ) . '</div>';
 	echo '<span class="peek">Infos</span></article>';
 	brev_pop_template( $p, 'festival' );
-	$short = explode( ',', $date );
-	echo '<div class="fcap"><span>' . esc_html( $title ) . '</span><span>' . esc_html( $short[0] ) . '</span></div></div>';
+	echo '<div class="fcap"><span>' . esc_html( $title ) . '</span><span>' . esc_html( brev_festival_when( $p, false ) ) . '</span></div></div>';
 }
 
 /**
@@ -473,6 +471,71 @@ function brev_event_when( $start, $end = '', $year = false ) {
 }
 
 /**
+ * Heures d'ouverture en toutes lettres : « 10 h – 18 h », « 9 h 30 – 17 h », « à partir de 10 h », « jusqu'à 18 h ».
+ *
+ * @param string $start Heure de début (HH:MM) ou vide.
+ * @param string $end   Heure de fin (HH:MM) ou vide.
+ * @return string
+ */
+function brev_hours_label( $start, $end ) {
+	$h = function ( $t ) {
+		list( $hh, $mm ) = array_map( 'intval', explode( ':', $t ) );
+		return $hh . "\u{00a0}h" . ( $mm ? "\u{00a0}" . sprintf( '%02d', $mm ) : '' ); // Espaces insécables : « 10 h » ne se coupe pas.
+	};
+	if ( $start && $end && $end !== $start ) {
+		return $h( $start ) . ' – ' . $h( $end );
+	}
+	if ( $start ) {
+		return 'à partir de ' . $h( $start );
+	}
+	return $end ? 'jusqu’à ' . $h( $end ) : '';
+}
+
+/**
+ * Dates d'un festival (champs « Début » et « Fin ») : array( premier jour, dernier jour, heure de début, heure de fin ),
+ * jours au format AAAA-MM-JJ et heures HH:MM ou vides. Tout est vide si « Début » l'est.
+ *
+ * @param WP_Post|int $p Festival.
+ * @return array
+ */
+function brev_festival_dates( $p ) {
+	$id    = is_object( $p ) ? $p->ID : (int) $p;
+	$start = brev_clean_datetime( get_post_meta( $id, '_brev_start', true ) );
+	$end   = brev_clean_datetime( get_post_meta( $id, '_brev_end', true ) );
+	if ( ! $start ) {
+		return array( '', '', '', '' );
+	}
+	$sd = substr( $start, 0, 10 );
+	$ed = $end ? substr( $end, 0, 10 ) : $sd;
+	return array( $sd, $ed > $sd ? $ed : $sd, (string) substr( $start, 11 ), $end ? (string) substr( $end, 11 ) : '' );
+}
+
+/**
+ * Date d'un festival en toutes lettres, avec l'année : « Sam. 17 et dim. 18 octobre 2026 »,
+ * et les heures si $hours : « Sam. 17 et dim. 18 octobre 2026, 10 h – 18 h ».
+ * Tant que « Début » est vide, l'ancien texte « Date et horaires » (versions 1.5 et avant) est affiché :
+ * en entier avec les heures, sinon jusqu'à la première virgule.
+ *
+ * @param WP_Post|int $p     Festival.
+ * @param bool        $hours Ajouter les heures.
+ * @return string
+ */
+function brev_festival_when( $p, $hours = true ) {
+	list( $sd, $ed, $st, $et ) = brev_festival_dates( $p );
+	if ( ! $sd ) {
+		$old = trim( (string) get_post_meta( is_object( $p ) ? $p->ID : (int) $p, '_brev_date', true ) );
+		if ( $hours ) {
+			return $old;
+		}
+		$short = explode( ',', $old );
+		return trim( $short[0] );
+	}
+	$when = brev_event_when( $sd, $ed, true );
+	$h    = $hours ? brev_hours_label( $st, $et ) : '';
+	return $when . ( $h ? ', ' . $h : '' );
+}
+
+/**
  * Événements affichables d'une newsletter, triés par date (ceux sans date à la fin, dans l'ordre saisi).
  * Un festival est lu à chaque affichage : titre, image, dates « calendrier », lieu et lien viennent du festival.
  * Un festival supprimé ou non publié est ignoré.
@@ -491,11 +554,13 @@ function brev_newsletter_events( $rows ) {
 			if ( ! $f || brev_types()['festival']['pt'] !== $f->post_type || 'publish' !== $f->post_status ) {
 				continue;
 			}
+			list( $sd, $ed, $st, $et ) = brev_festival_dates( $f );
 			$e = array(
 				'title' => get_the_title( $f ),
 				'img'   => (int) get_post_thumbnail_id( $f ),
-				'start' => brev_clean_date( get_post_meta( $f->ID, '_brev_start', true ) ),
-				'end'   => brev_clean_date( get_post_meta( $f->ID, '_brev_end', true ) ),
+				'start' => $sd,
+				'end'   => $ed,
+				'hours' => $sd ? brev_hours_label( $st, $et ) : '',
 				'place' => trim( (string) get_post_meta( $f->ID, '_brev_place', true ) ),
 				'link'  => trim( (string) get_post_meta( $f->ID, '_brev_link', true ) ),
 			);
@@ -505,6 +570,7 @@ function brev_newsletter_events( $rows ) {
 				'img'   => isset( $r['image'] ) ? (int) $r['image'] : 0,
 				'start' => isset( $r['date'] ) ? brev_clean_date( $r['date'] ) : '',
 				'end'   => '',
+				'hours' => '',
 				'place' => isset( $r['place'] ) ? trim( (string) $r['place'] ) : '',
 				'link'  => '',
 			);
@@ -584,7 +650,7 @@ function brev_news_card( $e, $lazy = false ) {
 		list( , $sm, $sd ) = array_map( 'intval', explode( '-', $e['start'] ) );
 		list( , $em, $ed ) = array_map( 'intval', explode( '-', $e['end'] ) );
 		$range = $ed !== $sd && $em === $sm; // Plusieurs jours du même mois : « 17–19 ».
-		echo '<span class="sr-only">' . esc_html( brev_event_when( $e['start'], $e['end'] ) ) . '</span>';
+		echo '<span class="sr-only">' . esc_html( brev_event_when( $e['start'], $e['end'] ) . ( $e['hours'] ? ', ' . $e['hours'] : '' ) ) . '</span>';
 		echo '<span class="news-date' . ( $range ? ' range' : '' ) . '" aria-hidden="true"><span class="news-num">' . esc_html( $range ? $sd . '–' . $ed : (string) $sd ) . '</span><span class="news-mon">' . esc_html( $short[ $sm ] ) . '</span></span>';
 	}
 	if ( $e['place'] ) {
@@ -601,6 +667,8 @@ function brev_news_card( $e, $lazy = false ) {
  * et les boutons ‹ › vers les newsletters des autres mois (theme.js).
  * Toutes les newsletters sont empilées au même endroit : le bloc garde la hauteur de la plus longue,
  * les boutons et le reste de la page ne bougent pas d'un mois à l'autre.
+ * Une newsletter montre au plus 4 événements à la fois ; ses boutons ˄ ˅ font défiler les autres un par un.
+ * Pour le mois en cours, la liste commence au premier événement qui n'est pas terminé.
  *
  * @param array $news Newsletters (brev_newsletters()).
  */
@@ -625,13 +693,36 @@ function brev_news( $news ) {
 	echo '</div><div class="nl-stack">';
 	foreach ( $months as $i => $m ) {
 		$state = $i === $cur ? 'is-on' : ( $i < $cur ? 'is-left' : 'is-right' );
-		echo '<section class="nl-panel ' . esc_attr( $state ) . '" data-month="' . esc_attr( $label( $m ) ) . '" aria-label="' . esc_attr( 'Newsletter de ' . brev_month_label( $m, true ) ) . '"' . ( $i === $cur ? '' : ' inert aria-hidden="true"' ) . '><ol class="nl-list">';
-		foreach ( $news[ $m ] as $e ) {
-			echo '<li>';
-			brev_news_card( $e, $i !== $cur );
-			echo '</li>';
+		$events = $news[ $m ];
+		$total  = count( $events );
+		$size   = min( 4, $total );
+		$first  = 0;
+		if ( $m === $now ) {
+			$today = current_time( 'Y-m-d' );
+			foreach ( $events as $j => $e ) {
+				if ( $e['start'] && $e['end'] < $today ) {
+					$first = $j + 1; // Événement terminé : la liste commence après.
+				}
+			}
+			$first = max( 0, min( $first, $total - $size ) );
 		}
-		echo '</ol></section>';
+		echo '<section class="nl-panel ' . esc_attr( $state ) . '" data-month="' . esc_attr( $label( $m ) ) . '" aria-label="' . esc_attr( 'Newsletter de ' . brev_month_label( $m, true ) ) . '"' . ( $i === $cur ? '' : ' inert aria-hidden="true"' ) . '>';
+		echo '<div class="news" data-news data-size="' . (int) $size . '" data-first="' . (int) $first . '"><ol class="news-list">';
+		foreach ( $events as $j => $e ) {
+			$on = $j >= $first && $j < $first + $size;
+			echo '<li class="news-item' . ( $on ? '' : ' off' ) . ( $j < $first ? ' before' : '' ) . '"' . ( $on ? '' : ' inert aria-hidden="true"' ) . '><div class="news-in">';
+			brev_news_card( $e, $i !== $cur );
+			echo '</div></li>';
+		}
+		echo '</ol>';
+		if ( $total > $size ) {
+			echo '<div class="news-nav" hidden>';
+			echo '<button type="button" class="news-btn news-prev" aria-label="Événements précédents"><span aria-hidden="true">‹</span></button>';
+			echo '<span class="news-count" aria-live="polite"></span>';
+			echo '<button type="button" class="news-btn news-next" aria-label="Événements suivants"><span aria-hidden="true">›</span></button>';
+			echo '</div>';
+		}
+		echo '</div></section>';
 	}
 	echo '</div></div>';
 }
