@@ -149,7 +149,7 @@ Ces données sont rattachées au thème **par des noms**. Si un nom change dans 
 | Nom                                                                                                      | Ce qui y est rattaché                                     |
 | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | dossier `brevinoise` (nom du thème)                                                                      | tous les réglages Personnaliser (`theme_mods_brevinoise`) |
-| types `brev_festival`, `brev_jeu`, `brev_escape`, `brev_bd`, `brev_adherent`, `brev_vente`, `brev_evenement` | toutes les fiches                                         |
+| types `brev_festival`, `brev_jeu`, `brev_escape`, `brev_bd`, `brev_adherent`, `brev_vente`, `brev_newsletter` | toutes les fiches                                         |
 | adresses `festivals`, `jeux`, `escape-box`, `bandes-dessinees`, `adherents`                              | liens, menus, référencement                               |
 | champs `_brev_*` (`tags`, `link`, `video`, `gallery`, `play`, `games`, `date`, `place`, `role`, `kind`…) | contenu des fiches                                        |
 | réglages `brev_*` de `brev_defaults()`                                                                   | textes et couleurs saisis dans Personnaliser              |
@@ -209,7 +209,7 @@ Le script `scripts/test-wp.sh` démarre un WordPress jetable dans Docker, puis :
 3. photographie toutes les données liées au thème ;
 4. met à jour le thème **par la mise à jour automatique**, exactement comme en production (un petit serveur joue le rôle de GitHub) ;
 5. compare la photographie : la moindre fiche, valeur de champ, réglage, entrée de menu ou adresse modifiée fait échouer le test ;
-   puis saisit ce que la version en production ne connaît pas encore, comme le ferait un administrateur : liens des adhérents, point de vente, et une dizaine d'événements de newsletter (`scripts/lib/wp-evenements.php`, dates calculées à partir du jour du test, images de `brevinoise/demo/img/`, dont un événement passé et un sans date qui ne doivent pas s'afficher) ;
+   puis saisit ce que la version en production ne connaît pas encore, comme le ferait un administrateur : liens des adhérents, point de vente, et des newsletters sur plusieurs mois (`scripts/lib/wp-newsletters.php` : mois calculés à partir du jour du test, images de `brevinoise/demo/img/`, festivals de la démo, dont un modifié après coup pour vérifier que la newsletter suit, et une newsletter sans mois qui ne doit pas s'afficher) ;
 6. visite toutes les pages publiques (accueil, listes, fiches, jeu, contact) : réponse 200, aucune erreur PHP venant du thème, textes personnalisés toujours affichés.
 
 Le test porte sur le dossier `brevinoise/` tel qu'il est, modifications non commitées comprises.
@@ -342,13 +342,13 @@ Toutes les fonctions du thème commencent par `brev_`.
 Presque tout le thème est piloté par trois listes :
 
 - **`brev_defaults()`** : chaque réglage de Personnaliser avec sa valeur par défaut. Ils se lisent avec `brev_mod( 'cle' )`, qui appelle `get_theme_mod( 'brev_cle' )`.
-- **`brev_types()`** : les sept types de contenu (`festival`, `jeu`, `escape`, `bd`, `adherent`, et deux types non publics, sans archive ni page propre : `vente` pour les points de vente, affiché par le modèle « Où trouver nos jeux », et `evenement` pour les événements de la newsletter de l'accueil, menu « Newsletters »). Chacun donne son type WordPress `brev_*`, son adresse, ses libellés et ses champs `nom => [libellé, type, aide]`. À partir de cette liste sont générés automatiquement :
+- **`brev_types()`** : les sept types de contenu (`festival`, `jeu`, `escape`, `bd`, `adherent`, et deux types non publics, sans archive ni page propre : `vente` pour les points de vente, affiché par le modèle « Où trouver nos jeux », et `newsletter` pour la newsletter mensuelle de l'accueil, menu « Newsletters »). Chacun donne son type WordPress `brev_*`, son adresse, ses libellés et ses champs `nom => [libellé, type, aide]`. À partir de cette liste sont générés automatiquement :
   - l'enregistrement des types et des champs (`_brev_<nom>`) ;
   - le formulaire « Informations » sous chaque fiche, et son enregistrement ;
   - les colonnes de la liste dans l'administration ;
   - l'import de démonstration.
 
-  Types de champs disponibles : `text`, `url`, `games`, `gallery`, `play`, `kind`, `salekind` (sorte de point de vente, clés de `brev_sale_kinds()`), `date` (champ date du navigateur, enregistré en `AAAA-MM-JJ` par `brev_clean_date()`), `month` (liste des mois à venir, enregistré en `AAAA-MM` par `brev_clean_month()` : événement dont seul le mois est connu). Un nouveau type demande de compléter l'affichage et l'enregistrement dans `inc/content/post-types.php`.
+  Types de champs disponibles : `text`, `url`, `games`, `gallery`, `play`, `kind`, `salekind` (sorte de point de vente, clés de `brev_sale_kinds()`), `date` (champ date du navigateur, enregistré en `AAAA-MM-JJ` par `brev_clean_date()`), `month` (liste de mois, enregistré en `AAAA-MM` par `brev_clean_month()` : mois d'une newsletter), `events` (liste d'événements d'une newsletter, enregistrée en tableau par `brev_clean_events()` : événements personnalisés `title`/`image`/`date`/`place`, ou festivals référencés par leur identifiant et lus à chaque affichage par `brev_newsletter_events()`). Un nouveau type demande de compléter l'affichage et l'enregistrement dans `inc/content/post-types.php`.
 
 - **`brev_nav_games()`** : les jeux jouables dans le navigateur, fournis dans `jeux/`.
 
@@ -398,7 +398,7 @@ Si `version` est supérieure à la version installée, WordPress propose la mise
 | `template-contact.php`                         | modèle de page « Contact »                                                                                                                                         |
 | `template-ou-trouver.php`                      | modèle de page « Où trouver nos jeux » : bloc boutique en ligne (SumUp) puis points de vente groupés par type (distributeurs, physiques, en ligne)                 |
 | `header.php`, `footer.php`, `index.php`        | en-tête, pied de page, gabarit de secours                                                                                                                          |
-| `assets/js/theme.js`                           | JavaScript sans dépendance : menu mobile, recherche et filtres, fenêtres d'infos (contenu dans des `<template id="pop-…">`), carrousels `[data-carousel]`, onglets, défilement de la newsletter `[data-news]` |
+| `assets/js/theme.js`                           | JavaScript sans dépendance : menu mobile, recherche et filtres, fenêtres d'infos (contenu dans des `<template id="pop-…">`), carrousels `[data-carousel]`, onglets, newsletters du mois `[data-nl]` |
 | `assets/js/admin-*.js`, `assets/css/admin.css` | sélecteur d'images du jeu, galerie des fiches                                                                                                                      |
 | `demo/img/`                                    | images du contenu de démonstration                                                                                                                                 |
 

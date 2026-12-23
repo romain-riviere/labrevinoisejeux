@@ -1,6 +1,6 @@
 <?php
 /**
- * Page d'accueil : présentation, newsletter (événements à venir), festivals, jeux, BD.
+ * Page d'accueil : présentation, newsletter du mois, festivals, jeux, BD.
  *
  * @package Brevinoise
  */
@@ -9,7 +9,7 @@ get_header();
 $hero    = brev_mod( 'hero_image' ) ? brev_mod( 'hero_image' ) : BREV_URI . '/assets/img/setting.webp';
 $btn1    = brev_mod( 'hero_btn1_link' ) ? brev_mod( 'hero_btn1_link' ) : get_post_type_archive_link( 'brev_jeu' );
 $contact = brev_contact_page_id();
-$events  = brev_events(); // Newsletter : sans événement à venir, l'image de droite s'affiche à la place.
+$news    = brev_newsletters(); // Sans newsletter publiée, l'image de droite s'affiche à la place.
 $btn2    = brev_mod( 'hero_btn2_link' ) ? brev_mod( 'hero_btn2_link' ) : ( $contact ? get_permalink( $contact ) : home_url( '/' ) );
 $blocks  = array(
 	'festival' => array( 'fest', 'fgrid', '' ),
@@ -29,8 +29,8 @@ $blocks  = array(
 	<div class="art">
 		<?php if ( brev_mod( 'hero_art_label' ) ) : ?><p class="art-label"><?php echo esc_html( brev_mod( 'hero_art_label' ) ); ?></p><?php endif; ?>
 		<?php
-		if ( $events ) {
-			brev_news( $events );
+		if ( $news ) {
+			brev_news( $news );
 		} else {
 			echo '<img src="' . esc_url( $hero ) . '" alt="">';
 		}

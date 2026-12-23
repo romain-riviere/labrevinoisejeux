@@ -6,8 +6,8 @@
  * ou une modification de contenus, réglages, menus ou adresses.
  */
 
-$types = array( 'brev_festival', 'brev_jeu', 'brev_escape', 'brev_bd', 'brev_adherent', 'brev_vente', 'brev_evenement' );
-$prive = array( 'brev_vente', 'brev_evenement' ); // Types sans page publique.
+$types = array( 'brev_festival', 'brev_jeu', 'brev_escape', 'brev_bd', 'brev_adherent', 'brev_vente', 'brev_newsletter' );
+$prive = array( 'brev_vente', 'brev_newsletter' ); // Types sans page publique.
 $snap  = array(
 	'fiches'   => array(),
 	'reglages' => get_option( 'theme_mods_brevinoise', array() ),

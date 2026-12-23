@@ -246,58 +246,71 @@ select:focus-visible,
     font-size: 17px;
   }
 }
-/* newsletter de l'accueil : un événement par carte, boutons ‹ › pour faire défiler */
-.news {
+/* newsletter de l'accueil : celle du mois, ‹ › vers les autres mois */
+.nl {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
-.news-list {
-  list-style: none;
+.nl-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.hero .nl-month {
+  margin: 0;
+  min-width: 11ch;
+  text-align: center;
+  color: var(--primary);
+  font: 600 clamp(20px, 2.4vw, 26px) / 1.2 Fredoka, Nunito, sans-serif;
+}
+/* Toutes les newsletters dans la même case de grille : le bloc prend la hauteur de la plus longue,
+   rien ne bouge d'un mois à l'autre. La marge négative laisse la place aux ombres des cartes. */
+.nl-stack {
+  display: grid;
   margin: -6px -8px;
-  padding: 0;
-  /* Pas de « scroll anchoring » sur les cartes : quand le haut de la liste est hors de l'écran,
-     le navigateur ferait défiler la page pour garder les cartes visibles immobiles, et les boutons
-     ‹ › bougeraient. La liste a une hauteur fixe (theme.js) : rien d'autre ne bouge. */
+  padding: 6px 8px;
+  overflow: hidden;
+  /* Pas de « scroll anchoring » : quand le haut du bloc est hors de l'écran, le navigateur ferait
+     défiler la page tout seul au changement de mois. */
   overflow-anchor: none;
 }
-.news-item {
-  display: grid;
-  grid-template-rows: 1fr;
-  opacity: 1;
+.nl-panel {
+  grid-area: 1 / 1;
+  align-self: start;
   transition:
-    grid-template-rows 0.45s ease,
-    opacity 0.35s ease;
+    transform 0.45s ease,
+    opacity 0.45s ease;
 }
-/* Événement masqué : sa hauteur se replie (le suivant « remonte »), puis il devient invisible pour le clavier. */
-.news-item.off {
-  grid-template-rows: 0fr;
+/* Newsletters des autres mois : décalées vers la gauche (passées) ou la droite (à venir), invisibles. */
+.nl-panel.is-left,
+.nl-panel.is-right {
   opacity: 0;
   visibility: hidden;
   transition:
-    grid-template-rows 0.45s ease,
-    opacity 0.3s ease,
+    transform 0.45s ease,
+    opacity 0.35s ease,
     visibility 0s linear 0.45s;
 }
-.news-in {
-  overflow: hidden;
-  min-height: 0;
+.nl-panel.is-left {
+  transform: translateX(-35%);
 }
-/* Événements au-dessus de la fenêtre : la carte est calée en bas de sa place qui se replie,
-   elle sort (ou revient) par le haut, comme si la liste défilait. */
-.news-item.before .news-in {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
+.nl-panel.is-right {
+  transform: translateX(35%);
 }
-.news-in > .news-card {
-  margin: 6px 8px;
+.nl-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
 }
 /* Carte : l'image de l'événement en fond, la pastille calendrier en haut à gauche, le lieu en bas. */
 .news-card {
   position: relative;
   display: block;
-  aspect-ratio: 5 / 2;
+  aspect-ratio: 4 / 1;
   overflow: hidden;
   border-radius: 16px;
   color: #fff;
@@ -307,8 +320,8 @@ select:focus-visible,
 .news-card.noimg {
   background: var(--primary);
 }
-/* « .news » en tête : passe devant la règle « .hero .art img » de l'ancienne image. */
-.news .news-bg {
+/* « .nl » en tête : passe devant la règle « .hero .art img » de l'ancienne image. */
+.nl .news-bg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -413,19 +426,49 @@ a.news-card:hover .news-bg {
 .news-place svg {
   flex: 0 0 auto;
 }
+/* Une seule ligne : un lieu trop long se termine par « … ». */
+.news-place-txt {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* Avec une pastille calendrier, le lieu passe en bas à droite pour ne pas la toucher. */
+.news-date ~ .news-place {
+  left: auto;
+  right: 14px;
+  max-width: calc(100% - 112px);
+}
+/* Petits écrans : la carte 4/1 est basse, la pastille rapetisse et le lieu passe à droite. */
 @media (max-width: 760px) {
-  .news-card {
-    aspect-ratio: 2 / 1;
+  .news-date {
+    top: 10px;
+    left: 10px;
+    transform: scale(0.78);
+    transform-origin: top left;
   }
-}
-.news-nav {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-}
-.news-nav[hidden] {
-  display: none;
+  .news-place {
+    bottom: 8px;
+    left: 8px;
+    max-width: calc(100% - 16px);
+    padding: 3px 8px 4px;
+    font-size: 12.5px;
+  }
+  .news-date ~ .news-place {
+    right: 8px;
+    max-width: calc(100% - 84px);
+  }
+  /* Sans image : le titre reste au-dessus du bandeau du lieu, sur deux lignes au plus. */
+  .news-card.noimg .news-title {
+    align-items: flex-start;
+    padding: 10px 10px 34px 78px;
+    font-size: 1rem;
+    line-height: 1.15;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    height: calc(100% - 26px);
+  }
 }
 .news-btn {
   width: 44px;
@@ -438,15 +481,12 @@ a.news-card:hover .news-bg {
   line-height: 1;
   cursor: pointer;
 }
+.news-btn[hidden] {
+  display: none;
+}
 .news-btn:disabled {
   opacity: 0.35;
   cursor: default;
-}
-.news-count {
-  min-width: 10ch;
-  text-align: center;
-  color: var(--mute);
-  font-weight: 800;
 }
 .sr-only {
   position: absolute;

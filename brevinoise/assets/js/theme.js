@@ -117,66 +117,50 @@
 		window.addEventListener('resize', update);
 		c.update = update; update();
 	});
-	/* Newsletter de l'accueil : une fenêtre de « size » événements ; ‹ › la décalent d'un événement.
-	   Le premier se replie pendant que le suivant se déplie (transition CSS sur .news-item.off). */
-	document.querySelectorAll('[data-news]').forEach(function (box) {
-		var items = [].slice.call(box.querySelectorAll('.news-item')), size = parseInt(box.dataset.size, 10) || 1;
-		var nav = box.querySelector('.news-nav'), first = 0;
-		if (!nav || items.length <= size) return;
-		var prev = nav.querySelector('.news-prev'), next = nav.querySelector('.news-next'), count = nav.querySelector('.news-count');
+	/* Newsletter de l'accueil : ‹ › affichent la newsletter du mois précédent ou suivant.
+	   Les newsletters sont empilées (style.css) ; celle qui part glisse d'un côté, celle qui arrive vient de l'autre.
+	   Les images des autres mois ne se chargent qu'à l'approche (data-src). */
+	document.querySelectorAll('[data-nl]').forEach(function (box) {
+		var panels = [].slice.call(box.querySelectorAll('.nl-panel')), cur = 0;
+		var prev = box.querySelector('.nl-prev'), next = box.querySelector('.nl-next'), label = box.querySelector('.nl-month');
+		panels.forEach(function (p, i) { if (p.classList.contains('is-on')) cur = i; });
+		if (panels.length < 2) return;
+		function load(i) {
+			if (!panels[i]) return;
+			panels[i].querySelectorAll('img[data-src]').forEach(function (im) { im.src = im.getAttribute('data-src'); im.removeAttribute('data-src'); });
+		}
 		function show() {
-			items.forEach(function (li, i) {
-				var on = i >= first && i < first + size;
-				li.classList.toggle('off', !on);
-				li.classList.toggle('before', i < first);
-				li.inert = !on;
-				if (on) li.removeAttribute('aria-hidden'); else li.setAttribute('aria-hidden', 'true');
+			panels.forEach(function (p, i) {
+				p.classList.toggle('is-on', i === cur);
+				p.classList.toggle('is-left', i < cur);
+				p.classList.toggle('is-right', i > cur);
+				p.inert = i !== cur;
+				if (i === cur) p.removeAttribute('aria-hidden'); else p.setAttribute('aria-hidden', 'true');
 			});
+			label.textContent = panels[cur].dataset.month;
 			var focused = document.activeElement;
-			prev.disabled = first <= 0;
-			next.disabled = first + size >= items.length;
+			prev.disabled = cur <= 0;
+			next.disabled = cur >= panels.length - 1;
+			prev.setAttribute('aria-label', 'Newsletter précédente' + (cur > 0 ? ' : ' + panels[cur - 1].dataset.month : ''));
+			next.setAttribute('aria-label', 'Newsletter suivante' + (cur < panels.length - 1 ? ' : ' + panels[cur + 1].dataset.month : ''));
 			if (focused === prev && prev.disabled) next.focus();
 			else if (focused === next && next.disabled) prev.focus();
-			count.textContent = (size > 1 ? (first + 1) + '–' + (first + size) : (first + 1)) + ' sur ' + items.length;
+			load(cur); load(cur - 1); load(cur + 1);
 		}
-		function go(d) { first = Math.max(0, Math.min(items.length - size, first + d)); show(); }
+		function go(d) { cur = Math.max(0, Math.min(panels.length - 1, cur + d)); show(); }
 		prev.addEventListener('click', function () { go(-1); });
 		next.addEventListener('click', function () { go(1); });
-		/* Écran tactile : glisser vers la gauche = suivant, vers la droite = précédent (le glissé vertical fait défiler la page). */
-		var x0 = null, y0 = null;
-		box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
-		box.addEventListener('touchend', function (e) {
+		/* Écran tactile : glisser vers la gauche = mois suivant, vers la droite = mois précédent. */
+		var x0 = null, y0 = null, stack = box.querySelector('.nl-stack');
+		stack.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+		stack.addEventListener('touchend', function (e) {
 			if (x0 === null) return;
 			var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
 			x0 = null;
 			if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
 		}, { passive: true });
-		/* Hauteur fixe : la liste garde la hauteur de la plus haute fenêtre possible, pour que les boutons
-		   (et le reste de l'accueil, centré verticalement) ne bougent pas quand les cartes n'ont pas la même hauteur. */
-		var list = box.querySelector('.news-list'), cards = items.map(function (li) { return li.querySelector('.news-card'); });
-		function fit() {
-			var h = cards.map(function (c) {
-				var st = getComputedStyle(c);
-				return c.getBoundingClientRect().height + parseFloat(st.marginTop) + parseFloat(st.marginBottom);
-			}), best = 0;
-			for (var s = 0; s + size <= h.length; s++) {
-				var t = 0;
-				for (var i = s; i < s + size; i++) t += h[i];
-				best = Math.max(best, t);
-			}
-			list.style.minHeight = Math.ceil(best) + 'px';
-		}
-		/* À recalculer quand une carte change de taille (largeur de l'écran, police chargée…). */
-		if (window.ResizeObserver) {
-			var ro = new ResizeObserver(function () { window.requestAnimationFrame(fit); });
-			cards.forEach(function (c) { ro.observe(c); });
-		} else {
-			window.addEventListener('resize', fit);
-			window.addEventListener('load', fit);
-		}
-		nav.hidden = false;
+		prev.hidden = next.hidden = false;
 		show();
-		fit();
 	});
 	var medias = document.querySelector('.medias');
 	if (medias) {

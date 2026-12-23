@@ -71,7 +71,7 @@ function brev_tools_page() {
 
 		<div class="card brev-tool">
 			<h2>Contenu de démonstration</h2>
-			<p>Crée les jeux, BD, Escape Box, affiches des festivals, adhérents, événements de la newsletter, la page Contact et le menu, avec leurs images. Vos contenus existants ne sont pas supprimés.</p>
+			<p>Crée les jeux, BD, Escape Box, affiches des festivals, adhérents, newsletters, la page Contact et le menu, avec leurs images. Vos contenus existants ne sont pas supprimés.</p>
 			<?php if ( $done ) : ?><p><b>Déjà importé le <?php echo esc_html( wp_date( 'j F Y à H:i', (int) $done ) ); ?>.</b> Un nouvel import ajoute une deuxième copie.</p><?php endif; ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="brev_import_demo"><?php wp_nonce_field( 'brev_import_demo' ); ?>
@@ -166,8 +166,6 @@ add_action( 'admin_post_brev_import_settings', function () {
 			$v = esc_url_raw( $v );
 		} elseif ( 'logo_size' === $k ) {
 			$v = absint( $v );
-		} elseif ( in_array( $k, array( 'news_days', 'news_max' ), true ) ) {
-			$v = brev_sanitize_count( $v );
 		} elseif ( 'show_name' === $k ) {
 			$v = (bool) $v;
 		} else {
@@ -307,31 +305,53 @@ function brev_import_demo() {
 
 	$all  = array( $ids['uhe25'], $ids['chacal'], $ids['surf'], $ids['escape'] );
 	$fest = array(
-		array( 'title' => 'Ambazac terre de jeux (87)', 'img' => 'ambazac.webp', 'date' => 'Sam. 17 et dim. 18 octobre 2026, 10 h – 18 h', 'place' => 'Rue Anna Beillot, Ambazac', 'desc' => "Présentation et animation de nos jeux au festival des jeux d'Ambazac, avec l'escape box LaboTV.", 'games' => $all, 'link' => 'https://www.labrevinoise.fr/ambazac-terre-de-jeux-87-2/' ),
-		array( 'title' => 'Fête du Jeu de Ruffiac (56)', 'img' => 'ruffiac.webp', 'date' => 'Dim. 20 septembre 2026, 10 h – 18 h', 'place' => 'Salle polyvalente, Ruffiac', 'desc' => '10ᵉ édition de la fête du jeu : escape box, animations et dédicaces.', 'games' => $all, 'link' => 'https://www.labrevinoise.fr/fete-du-jeu-de-ruffiac-56/' ),
-		array( 'title' => 'Forum des assos de Saint-Mars-de-Coutais (44)', 'img' => 'forum.webp', 'date' => 'Sam. 5 septembre 2026, 10 h – 13 h', 'place' => 'Saint-Mars-de-Coutais', 'desc' => 'Présentation et animation de nos jeux au forum des associations.', 'games' => $all, 'link' => '' ),
-		array( 'title' => "Tournoi d'impro du Pays de Retz (44)", 'img' => 'impro.webp', 'date' => 'Sam. 29 août 2026', 'place' => 'Théâtre de Saint-Mars-de-Coutais', 'desc' => "Animation de nos jeux pendant le tournoi d'improvisation du Pays de Retz.", 'games' => array( $ids['uhe25'], $ids['surf'] ), 'link' => '' ),
-		array( 'title' => 'Parc de la Guérivière (44)', 'img' => 'gueriviere.webp', 'date' => 'Ven. 7 août 2026, 14 h – 17 h', 'place' => 'Villeneuve-en-Retz', 'desc' => 'Animation et dédicaces au parc de la Guérivière.', 'games' => array( $ids['uhe25'], $ids['chacal'], $ids['surf'] ), 'link' => '' ),
+		array( 'title' => 'Ambazac terre de jeux (87)', 'start' => '2026-10-17', 'end' => '2026-10-18', 'img' => 'ambazac.webp', 'date' => 'Sam. 17 et dim. 18 octobre 2026, 10 h – 18 h', 'place' => 'Rue Anna Beillot, Ambazac', 'desc' => "Présentation et animation de nos jeux au festival des jeux d'Ambazac, avec l'escape box LaboTV.", 'games' => $all, 'link' => 'https://www.labrevinoise.fr/ambazac-terre-de-jeux-87-2/' ),
+		array( 'title' => 'Fête du Jeu de Ruffiac (56)', 'start' => '2026-09-20', 'img' => 'ruffiac.webp', 'date' => 'Dim. 20 septembre 2026, 10 h – 18 h', 'place' => 'Salle polyvalente, Ruffiac', 'desc' => '10ᵉ édition de la fête du jeu : escape box, animations et dédicaces.', 'games' => $all, 'link' => 'https://www.labrevinoise.fr/fete-du-jeu-de-ruffiac-56/' ),
+		array( 'title' => 'Forum des assos de Saint-Mars-de-Coutais (44)', 'start' => '2026-09-05', 'img' => 'forum.webp', 'date' => 'Sam. 5 septembre 2026, 10 h – 13 h', 'place' => 'Saint-Mars-de-Coutais', 'desc' => 'Présentation et animation de nos jeux au forum des associations.', 'games' => $all, 'link' => '' ),
+		array( 'title' => "Tournoi d'impro du Pays de Retz (44)", 'start' => '2026-08-29', 'img' => 'impro.webp', 'date' => 'Sam. 29 août 2026', 'place' => 'Théâtre de Saint-Mars-de-Coutais', 'desc' => "Animation de nos jeux pendant le tournoi d'improvisation du Pays de Retz.", 'games' => array( $ids['uhe25'], $ids['surf'] ), 'link' => '' ),
+		array( 'title' => 'Parc de la Guérivière (44)', 'start' => '2026-08-07', 'img' => 'gueriviere.webp', 'date' => 'Ven. 7 août 2026, 14 h – 17 h', 'place' => 'Villeneuve-en-Retz', 'desc' => 'Animation et dédicaces au parc de la Guérivière.', 'games' => array( $ids['uhe25'], $ids['chacal'], $ids['surf'] ), 'link' => '' ),
 	);
+	$fids = array();
 	foreach ( $fest as $n => $a ) {
-		brev_demo_post( 'festival', $a, $n );
+		$fids[] = brev_demo_post( 'festival', $a, $n );
 	}
-	/* Newsletter : des événements datés à partir d'aujourd'hui, pour qu'ils s'affichent tout de suite. */
-	$day = function ( $n ) {
-		return gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' 12:00:00 UTC' ) + $n * DAY_IN_SECONDS );
+
+	/* Newsletters : celles des festivals de 2026 (leurs titre, image, date et lieu viennent du festival),
+	   puis celles du mois en cours et du mois suivant, avec des événements personnalisés. */
+	$nl = function ( $month, $events ) {
+		$id = wp_insert_post( array( 'post_type' => brev_types()['newsletter']['pt'], 'post_status' => 'publish', 'post_title' => 'Newsletter ' . brev_month_label( $month, true ) ) );
+		if ( $id && ! is_wp_error( $id ) ) {
+			update_post_meta( $id, '_brev_month', $month );
+			update_post_meta( $id, '_brev_events', $events );
+		}
 	};
-	$news = array(
-		array( 'title' => 'Après-midi jeux à la médiathèque', 'img' => 'setting.webp', 'start' => $day( 4 ), 'place' => 'Médiathèque, Saint-Brevin-les-Pins', 'desc' => 'Venez découvrir et tester nos jeux en famille. Exemple : à remplacer depuis le menu Newsletters.' ),
-		array( 'title' => 'Fête du Jeu de Ruffiac (56)', 'img' => 'ruffiac.webp', 'start' => $day( 11 ), 'end' => $day( 12 ), 'place' => 'Salle polyvalente, Ruffiac', 'desc' => 'Escape box, animations et dédicaces.', 'link' => 'https://www.labrevinoise.fr/fete-du-jeu-de-ruffiac-56/' ),
-		array( 'title' => 'Tournoi Surf and Cats', 'img' => 'surf.webp', 'start' => $day( 25 ), 'place' => 'Saint-Mars-de-Coutais', 'desc' => 'Un tournoi ouvert à tous, dès 8 ans.' ),
-		array( 'title' => 'Ambazac terre de jeux (87)', 'img' => 'ambazac.webp', 'start' => $day( 46 ), 'end' => $day( 47 ), 'place' => 'Rue Anna Beillot, Ambazac', 'desc' => 'Présentation et animation de nos jeux.' ),
-		array( 'title' => 'Soirée jeux de l’association', 'start' => $day( 60 ), 'place' => '17 avenue de la Prinais, Saint-Brevin-les-Pins', 'desc' => 'Soirée jeux mensuelle, ouverte à tous.' ),
+	$fe = function ( $fid ) {
+		return array( 'type' => 'festival', 'festival' => (int) $fid );
+	};
+	$ce = function ( $title, $img, $date, $place ) {
+		return array( 'type' => 'custom', 'title' => $title, 'image' => $img ? brev_demo_image( $img, $title ) : 0, 'date' => $date, 'place' => $place );
+	};
+	$nl( '2026-08', array( $fe( $fids[4] ), $fe( $fids[3] ) ) );
+	$nl( '2026-09', array( $fe( $fids[2] ), $fe( $fids[1] ) ) );
+	$nl( '2026-10', array( $fe( $fids[0] ) ) );
+	$m0 = current_time( 'Y-m' );
+	$m1 = gmdate( 'Y-m', strtotime( '+1 month', strtotime( $m0 . '-01 12:00:00 UTC' ) ) );
+	$nl(
+		$m0,
+		array(
+			$ce( 'Après-midi jeux à la médiathèque', 'setting.webp', $m0 . '-15', 'Médiathèque, Saint-Brevin-les-Pins' ),
+			$ce( 'Tournoi Surf and Cats', 'surf.webp', $m0 . '-27', 'Saint-Mars-de-Coutais' ),
+			$ce( 'Une Histoire Extraordinaire : la 1ʳᵉ édition en promotion', 'uhe22.webp', '', '' ),
+		)
 	);
-	/* Un événement dont seul le mois est connu : pas de pastille calendrier. */
-	$news[] = array( 'title' => 'Festival des jeux (date à venir)', 'img' => 'gueriviere.webp', 'month' => gmdate( 'Y-m', strtotime( '+3 months', strtotime( current_time( 'Y-m' ) . '-01 12:00:00 UTC' ) ) ), 'place' => 'Saint-Brevin-les-Pins', 'desc' => 'Le jour sera annoncé bientôt.' );
-	foreach ( $news as $n => $a ) {
-		brev_demo_post( 'evenement', $a, $n );
-	}
+	$nl(
+		$m1,
+		array(
+			$ce( 'Dédicace LaboTV', 'labotv.webp', $m1 . '-09', 'Librairie du Pays de Retz' ),
+			$ce( 'Soirée jeux de l’association', '', $m1 . '-20', '17 avenue de la Prinais, Saint-Brevin-les-Pins' ),
+		)
+	);
+
 	$mem = array(
 		array( 'title' => 'Yvonnick Cheraud', 'role' => "Président de l'association La Brévinoise", 'desc' => "Préside l'association culturelle La Brévinoise à Saint-Brévin-les-Pins.", 'games' => array() ),
 		array( 'title' => 'Damien Marquis (Tipim)', 'role' => 'Chef de projets La Brévinoise Jeux, auteur et illustrateur', 'desc' => "Dirige Tipim Studio, qui développe et illustre les jeux de l'association. Auteur de jeux et de bandes dessinées.", 'games' => array( $ids['uhe25'], $ids['uhe22'], $ids['surf'], $ids['labotv'] ), 'link_label' => 'Découvrir mon travail', 'link' => 'https://example.com/' ),
